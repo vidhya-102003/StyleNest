@@ -1,0 +1,789 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}StyleNest{% endblock %}</title>
+    <link rel="icon" href="{% static 'favicon.ico' %}?v=4" type="image/x-icon">
+    <link rel="shortcut icon" href="{% static 'favicon.ico' %}?v=4" type="image/x-icon">
+    <link rel="icon" href="{% static 'favicon.png' %}?v=4" type="image/png">
+    <link rel="apple-touch-icon" href="{% static 'favicon.png' %}?v=4">
+    {% block meta %}{% endblock %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=DM+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/stylenest.css' %}?v=9">
+    <style>
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9999;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Subtle Editorial Announcement Bar -->
+    <div class="announcement-bar">
+        Complimentary Shipping on Orders Over ₹999 &nbsp;&bull;&nbsp; New Season Blush &amp; Wine Edit
+    </div>
+
+    <!-- Modern Editorial Navbar -->
+    <nav class="navbar navbar-expand-lg trendy-nav sticky-top py-3">
+        <div class="container position-relative">
+            <!-- Left Hamburger Menu & Brand Logo -->
+            <div class="d-flex align-items-center me-3">
+                <button type="button" class="sn-nav-icon-btn me-2"
+                    data-bs-toggle="offcanvas" data-bs-target="#filterDrawer" aria-controls="filterDrawer"
+                    title="Menu &amp; Filters" aria-label="Open menu">
+                    <i class="bi bi-list" style="font-size: 1.35rem;"></i>
+                </button>
+                <a class="navbar-brand d-flex align-items-center py-0 text-decoration-none" href="/" style="line-height: 1;">
+                    <img src="{% static 'stylenest-logo-v2.png' %}?v=1" alt="StyleNest" height="84" style="display: block; width: auto; object-fit: contain; margin-top: -12px; margin-bottom: -12px;">
+                </a>
+            </div>
+
+            <!-- Center Editorial Navigation Links (Desktop) -->
+            <div class="collapse navbar-collapse justify-content-center d-none d-lg-flex" id="trendyNavbar">
+                <ul class="navbar-nav mx-auto mb-0 align-items-center gap-1">
+                    <li class="nav-item mx-1">
+                        <a class="nav-link {% if not current_tab and request.resolver_match.url_name == 'home' %}active{% endif %}"
+                            href="/">Shop</a>
+                    </li>
+                    <li class="nav-item mx-1">
+                        <a class="nav-link {% if current_tab == 'trending' %}active{% endif %}"
+                            href="/?tab=trending">Trending</a>
+                    </li>
+                    <li class="nav-item mx-1">
+                        <a class="nav-link {% if current_tab == 'new_drops' %}active{% endif %}"
+                            href="/?tab=new_drops">New Drops</a>
+                    </li>
+                    <li class="nav-item mx-1">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'ai_stylist' %}active{% endif %}"
+                            href="{% url 'ai_stylist' %}"><i class="bi bi-stars me-1"></i>Stylist</a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Right-Side Minimal Icon Strip: Search, Wishlist, Cart, Account -->
+            <div class="sn-nav-icons ms-auto">
+                <button type="button" id="snSearchToggle" class="sn-nav-icon-btn" title="Search Styles" aria-label="Search styles" aria-expanded="false">
+                    <i class="bi bi-search"></i>
+                </button>
+
+                <a href="{% if request.user.is_authenticated %}{% url 'wishlist' %}{% else %}/accounts/login/?next=/wishlist/{% endif %}"
+                   class="sn-nav-icon-btn" title="My Wishlist" aria-label="My Wishlist">
+                    <i class="bi bi-heart"></i>
+                </a>
+
+                <a href="/cart/" class="sn-nav-icon-btn position-relative" id="bagButton" title="Shopping Bag" aria-label="Shopping Bag">
+                    <i class="bi bi-cart2"></i>
+                    <span id="bagCountBadge" class="sn-nav-cart-badge">{{ global_cart_count|default:0 }}</span>
+                </a>
+
+                <div class="sn-profile-wrap" id="snProfileWrap">
+                    <button type="button" id="snProfileToggle" class="sn-nav-icon-btn sn-profile-trigger"
+                       title="{% if request.user.is_authenticated %}My Space{% else %}Profile &amp; Login{% endif %}"
+                       aria-label="Account menu" aria-expanded="false" aria-controls="snProfileDropdown">
+                        <i class="bi bi-person"></i>
+                    </button>
+
+                    <!-- Top-to-Bottom Profile Dropdown (Myntra-inspired StyleNest Menu) -->
+                    <div id="snProfileDropdown" class="sn-profile-dropdown" role="menu" aria-label="Account Menu">
+                        <div class="sn-profile-head">
+                            {% if request.user.is_authenticated %}
+                            <div class="sn-profile-greeting">Hello {{ request.user.first_name|default:request.user.username }}</div>
+                            <div class="sn-profile-sub">{{ request.user.email|default:"Welcome to StyleNest" }}</div>
+                            <a href="/accounts/dashboard/" class="sn-profile-cta">MY SPACE</a>
+                            {% else %}
+                            <div class="sn-profile-greeting">Welcome</div>
+                            <div class="sn-profile-sub">To access account and manage orders</div>
+                            <a href="/accounts/login/" class="sn-profile-cta">LOGIN / SIGNUP</a>
+                            {% endif %}
+                        </div>
+
+                        <div class="sn-profile-divider"></div>
+
+                        <div class="sn-profile-list">
+                            <a href="/orders/history/" class="sn-profile-item">Orders</a>
+                            <a href="/wishlist/" class="sn-profile-item">Wishlist</a>
+                            <a href="/accounts/addresses/" class="sn-profile-item">Saved Addresses</a>
+                            <a href="/accounts/profile/" class="sn-profile-item">Edit Profile</a>
+                        </div>
+
+                        <div class="sn-profile-divider"></div>
+
+                        <div class="sn-profile-list">
+                            <a href="{% url 'ai_stylist' %}" class="sn-profile-item d-flex align-items-center justify-content-between">
+                                <span>AI Stylist</span>
+                                <span class="sn-profile-new-pill">New</span>
+                            </a>
+                            <a href="{% url 'visual_search' %}" class="sn-profile-item">Visual Search</a>
+                            <a href="/accounts/dashboard/" class="sn-profile-item">Coupons &amp; Rewards</a>
+                        </div>
+
+                        {% if request.user.is_authenticated %}
+                        <div class="sn-profile-divider"></div>
+                        <div class="sn-profile-list">
+                            <a href="/accounts/logout/" class="sn-profile-item sn-profile-logout">Logout</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Expandable Search Popover -->
+            <div id="snNavSearchPopover" class="sn-search-popover d-none">
+                <form action="{% url 'shop' %}" method="GET" class="d-flex align-items-center gap-2">
+                    <div class="position-relative flex-grow-1">
+                        <input type="text" name="q" id="navSearchInput" autocomplete="off"
+                            class="form-control sn-popover-search-input"
+                            placeholder="Search dresses, bags, accessories..."
+                            value="{{ query|default:'' }}">
+                        <button type="submit" class="sn-popover-search-submit" aria-label="Submit search">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                    <a href="{% url 'visual_search' %}" class="sn-popover-cam-btn text-decoration-none"
+                       title="Shop by Photo (Visual Search)" aria-label="Shop by Photo">
+                        <i class="bi bi-camera"></i>
+                    </a>
+                </form>
+                <div id="searchSuggestBox"
+                    style="display: none; margin-top: 8px; background: #fff; border: 1px solid var(--border-subtle); border-radius: 12px; overflow: hidden; box-shadow: 0 18px 40px rgba(92, 26, 43, 0.14);"></div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    {% if messages %}
+        {% for message in messages %}
+            {% if 'welcome' in message.tags %}
+            <!-- First-Time User Editorial Welcome Card (Auto-Dismisses) -->
+            <div id="snWelcomeCard" class="sn-welcome-toast" role="status" aria-live="polite">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="sn-welcome-emblem flex-shrink-0">
+                        <img src="{% static 'stylenest-mark.png' %}" alt="StyleNest">
+                    </div>
+                    <div class="flex-grow-1 pe-2">
+                        <div class="sn-welcome-eyebrow">WELCOME TO THE BOUTIQUE</div>
+                        <div class="sn-welcome-title">{{ message }}</div>
+                        <div class="sn-welcome-sub">Your curated wardrobe space is ready — enjoy exploring our latest edits.</div>
+                    </div>
+                    <button type="button" class="sn-welcome-close" onclick="dismissWelcomeCard()" aria-label="Close welcome message">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+                <div class="sn-welcome-progress"><div class="sn-welcome-progress-bar"></div></div>
+            </div>
+            {% else %}
+            <div class="container mt-3">
+                <div class="alert alert-dismissible fade show border fw-medium small mb-2 sn-auto-alert"
+                    style="border-radius: 10px; background: {% if message.tags == 'error' %}#FDECEC{% else %}var(--blush-soft){% endif %}; border-color: {% if message.tags == 'error' %}#E4B4B4{% else %}var(--border-strong){% endif %} !important; color: var(--wine-dark);" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    <style>
+        .sn-welcome-toast {
+            position: fixed;
+            top: 86px;
+            right: 24px;
+            width: 370px;
+            max-width: calc(100vw - 32px);
+            padding: 16px 16px 14px;
+            border-radius: 18px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 240, 238, 0.96) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-strong);
+            box-shadow: 0 20px 48px rgba(62, 15, 28, 0.16);
+            z-index: 2050;
+            overflow: hidden;
+            animation: snWelcomeIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .sn-welcome-toast.is-leaving {
+            opacity: 0;
+            transform: translateY(-10px) scale(0.98);
+            pointer-events: none;
+        }
+        .sn-welcome-emblem {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--blush-soft);
+            border: 1px solid var(--border-strong);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+        }
+        .sn-welcome-emblem img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .sn-welcome-eyebrow {
+            font-size: 0.6rem;
+            letter-spacing: 0.18em;
+            font-weight: 700;
+            color: var(--wine-soft);
+            margin-bottom: 2px;
+        }
+        .sn-welcome-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--wine-dark);
+            line-height: 1.25;
+            margin-bottom: 3px;
+        }
+        .sn-welcome-sub {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+        .sn-welcome-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            padding: 2px 4px;
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.15s ease;
+        }
+        .sn-welcome-close:hover {
+            color: var(--wine-dark);
+        }
+        .sn-welcome-progress {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 3px;
+            background: rgba(92, 26, 43, 0.08);
+        }
+        .sn-welcome-progress-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, var(--wine-soft), var(--wine));
+            transform-origin: left;
+            animation: snWelcomeDrain 4.5s linear forwards;
+        }
+        .sn-welcome-toast:hover .sn-welcome-progress-bar {
+            animation-play-state: paused;
+        }
+        @keyframes snWelcomeIn {
+            from { opacity: 0; transform: translateY(-12px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes snWelcomeDrain {
+            from { transform: scaleX(1); }
+            to { transform: scaleX(0); }
+        }
+        @media (max-width: 576px) {
+            .sn-welcome-toast {
+                top: 74px;
+                right: 16px;
+                left: 16px;
+                width: auto;
+            }
+        }
+    </style>
+
+    <!-- Slide-out Drawer (Mobile Links & Collection Filters) -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="filterDrawer" aria-labelledby="filterDrawerLabel"
+        style="border-right: 1px solid var(--border-subtle); background: var(--bg-light);">
+        <div class="offcanvas-header border-bottom py-3 px-4" style="border-color: var(--border-subtle) !important;">
+            <h5 class="offcanvas-title brand-font mb-0" id="filterDrawerLabel" style="letter-spacing: 0.14em; color: var(--wine-dark);">EXPLORE &amp; REFINE</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body p-0" style="overflow-y: visible;">
+            <!-- Mobile Navigation Links -->
+            <div class="d-lg-none p-3 border-bottom" style="background: var(--blush-soft); border-color: var(--border-subtle) !important;">
+                <h6 class="text-uppercase mb-2" style="font-size: 0.68rem; letter-spacing: 0.16em; color: var(--text-muted);">Browse</h6>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="/" class="text-decoration-none fw-medium small" style="color: var(--wine-dark);">Shop All</a>
+                    <a href="/?tab=trending" class="text-decoration-none fw-medium small" style="color: var(--wine-dark);">Trending</a>
+                    <a href="/?tab=new_drops" class="text-decoration-none fw-medium small" style="color: var(--wine-dark);">New Drops</a>
+                    <a href="{% url 'ai_stylist' %}" class="text-decoration-none fw-medium small" style="color: var(--wine-dark);"><i class="bi bi-stars me-1"></i>Stylist</a>
+                </div>
+            </div>
+
+            <!-- Filters Section -->
+            <div class="p-3 px-4">
+                <h6 class="text-uppercase mb-3" style="font-size: 0.7rem; letter-spacing: 0.16em; color: var(--text-muted);">Refine Collection</h6>
+                <form method="GET" action="{% url 'shop' %}">
+                    <div class="mb-2">
+                        <label class="form-label small fw-medium mb-1" style="color: var(--wine-dark);">Search</label>
+                        <input type="text" name="q" class="form-control form-control-sm py-2 px-3"
+                            placeholder="Dresses, tops, bags..." value="{{ query|default:'' }}">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-medium mb-1" style="color: var(--wine-dark);">Sort By</label>
+                        <select name="sort" class="form-select form-select-sm py-2 px-3">
+                            <option value="">Featured</option>
+                            <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest Arrivals</option>
+                            <option value="price_low" {% if current_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                            <option value="price_high" {% if current_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-medium mb-1" style="color: var(--wine-dark);">Category</label>
+                        <select name="category" class="form-select form-select-sm py-2 px-3">
+                            <option value="">All Categories</option>
+                            {% for cat in nav_categories %}
+                            <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"i" %}selected{% endif %}>{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-medium mb-1" style="color: var(--wine-dark);">Price Range (₹)</label>
+                        <div class="d-flex gap-2">
+                            <input type="number" name="min_price" class="form-control form-control-sm py-2 px-2" placeholder="Min" value="{{ min_price|default:'' }}">
+                            <input type="number" name="max_price" class="form-control form-control-sm py-2 px-2" placeholder="Max" value="{{ max_price|default:'' }}">
+                        </div>
+                    </div>
+                    <div class="mb-3 pt-1">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="in_stock" id="inStockCheck" {% if in_stock == 'on' %}checked{% endif %}>
+                            <label class="form-check-label small fw-medium ms-2" for="inStockCheck">In Stock Only</label>
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-trendy btn-sm py-2">Apply Filters</button>
+                        <a href="{% url 'shop' %}" class="btn btn-outline-trendy btn-sm py-2">View All Styles</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <main class="flex-grow-1">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Editorial Deep Wine Footer -->
+    <footer class="footer-trendy mt-auto pt-4 pb-3">
+        <div class="container">
+            <div class="row g-3 align-items-start">
+                <div class="col-lg-4 col-md-6">
+                    <a class="sn-footer-logo-glass d-inline-block mb-2 text-decoration-none" href="/">
+                        <img src="{% static 'stylenest-logo-v2.png' %}?v=1" alt="StyleNest" height="58" style="display: block; width: auto; object-fit: contain; position: relative; z-index: 1;">
+                    </a>
+                    <p class="mb-2 pe-md-4" style="font-size: 0.78rem; line-height: 1.5; color: var(--blush); opacity: 0.85;">
+                        Modern silhouettes crafted in blush, wine, and effortless elegance.
+                    </p>
+                    <div class="d-flex gap-2 social-icons">
+                        <a href="/?tab=trending" title="Trending Styles" aria-label="Trending Styles"><i class="bi bi-stars"></i></a>
+                        <a href="{% url 'ai_stylist' %}" title="AI Stylist" aria-label="AI Stylist"><i class="bi bi-magic"></i></a>
+                        <a href="{% url 'visual_search' %}" title="Visual Search" aria-label="Visual Search"><i class="bi bi-camera"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-3 col-6">
+                    <h6 class="text-uppercase mb-2" style="font-size: 0.68rem; letter-spacing: 0.16em; color: var(--blush);">Explore</h6>
+                    <ul class="list-unstyled footer-links mb-0">
+                        <li class="mb-1"><a href="/">All Styles</a></li>
+                        <li class="mb-1"><a href="/?tab=new_drops">New Drops</a></li>
+                        <li><a href="/?tab=trending">Trending</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-2 col-md-3 col-6">
+                    <h6 class="text-uppercase mb-2" style="font-size: 0.68rem; letter-spacing: 0.16em; color: var(--blush);">Account</h6>
+                    <ul class="list-unstyled footer-links mb-0">
+                        <li class="mb-1"><a href="/accounts/dashboard/">My Space</a></li>
+                        <li class="mb-1"><a href="/orders/history/">Order History</a></li>
+                        <li><a href="/wishlist/">Wishlist</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-4 col-md-12">
+                    <h6 class="text-uppercase mb-2" style="font-size: 0.68rem; letter-spacing: 0.16em; color: var(--blush);">The Inner Circle</h6>
+                    <p class="mb-2" style="font-size: 0.78rem; color: var(--blush); opacity: 0.85;">Early access to new drops, private edits, and seasonal offers.</p>
+                    <form class="d-flex gap-2"
+                        onsubmit="event.preventDefault(); showToast('Welcome to the Inner Circle!', 'bi-stars'); this.reset();">
+                        <input type="email" class="form-control border-0 px-3 py-1" placeholder="Your email address"
+                            required style="background: rgba(255,255,255,0.12); color: #fff; font-size: 0.78rem; border-radius: 999px !important;">
+                        <button class="btn btn-blush px-3 py-1" type="submit" style="font-size: 0.72rem;">Join</button>
+                    </form>
+                </div>
+            </div>
+
+            <hr class="mt-3 mb-2" style="border-color: rgba(242, 213, 209, 0.18);">
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-1">
+                <p class="mb-0" style="font-size: 0.74rem; color: var(--blush); opacity: 0.65;">&copy; 2026 StyleNest. Crafted with timeless warmth.</p>
+                <p class="mb-0" style="font-size: 0.74rem; color: var(--blush); opacity: 0.55;">Blush &amp; Deep Wine Edition</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating WhatsApp Order Assistance -->
+    <div id="snConciergeRoot" class="sn-concierge-root">
+        <a id="snWhatsappFab"
+           href="https://wa.me/{{ whatsapp_number }}?text=Hi%20StyleNest%2C%20I%20need%20help%20placing%20an%20order%20on%20the%20website."
+           target="_blank"
+           rel="noopener noreferrer"
+           class="sn-whatsapp-fab"
+           title="Order or Get Help on WhatsApp"
+           aria-label="Chat on WhatsApp to place an order">
+            <i class="bi bi-whatsapp"></i>
+            <span class="sn-whatsapp-tip">Order on WhatsApp</span>
+        </a>
+    </div>
+
+    <style>
+        .sn-concierge-root {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1080;
+            display: flex;
+            align-items: center;
+        }
+        .sn-whatsapp-fab {
+            position: relative;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #25D366 0%, #128C7E 100%);
+            color: #FFFFFF;
+            font-size: 1.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 12px 28px rgba(18, 140, 126, 0.36);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .sn-whatsapp-fab:hover {
+            color: #FFFFFF;
+            transform: translateY(-3px) scale(1.06);
+            box-shadow: 0 16px 34px rgba(18, 140, 126, 0.46);
+        }
+        .sn-whatsapp-tip {
+            position: absolute;
+            right: 70px;
+            white-space: nowrap;
+            background: var(--wine-dark);
+            color: var(--blush-soft);
+            font-size: 0.74rem;
+            font-weight: 500;
+            letter-spacing: 0.03em;
+            padding: 6px 12px;
+            border-radius: 999px;
+            box-shadow: 0 8px 20px rgba(62, 15, 28, 0.22);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(6px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .sn-whatsapp-fab:hover .sn-whatsapp-tip {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        @media (max-width: 576px) {
+            .sn-concierge-root {
+                bottom: 18px;
+                right: 18px;
+            }
+            .sn-whatsapp-fab {
+                width: 54px;
+                height: 54px;
+                font-size: 1.6rem;
+            }
+            .sn-whatsapp-tip {
+                display: none;
+            }
+        }
+    </style>
+
+    <script>
+        (function () {
+            const waLink = document.getElementById('snWhatsappFab');
+            if (!waLink) return;
+            const waNumber = '{{ whatsapp_number|escapejs }}';
+            const isProductPage = window.location.pathname.indexOf('/product/') === 0;
+            const msg = isProductPage
+                ? 'Hi StyleNest, I would like to order this product: ' + document.title.replace(' | STYLENEST', '') + ' (' + window.location.href + ')'
+                : 'Hi StyleNest, I need help placing an order on your website.';
+            waLink.href = 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent(msg);
+        })();
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function showToast(message, icon = 'bi-check-circle-fill', type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'custom-toast';
+
+            const iconColor = type === 'error' ? '#9e2a3b' : 'var(--wine)';
+
+            toast.innerHTML = `
+                <i class="bi ${icon} toast-icon" style="color: ${iconColor} !important;"></i>
+                <div class="small fw-medium" style="letter-spacing: 0.02em;">${message}</div>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 450);
+            }, 3000);
+        }
+
+        async function toggleWishlist(productId, btnElement) {
+            try {
+                const formData = new FormData();
+                formData.append('ajax', 'true');
+                formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+                const response = await fetch(`/wishlist/toggle/${productId}/`, {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+
+                const data = await response.json();
+                if (data.status === 'success') {
+                    const icon = btnElement.querySelector('i');
+                    const textSpan = btnElement.querySelector('.btn-text');
+                    if (data.action === 'added') {
+                        btnElement.classList.add('active');
+                        if (icon) icon.classList.replace('bi-heart', 'bi-heart-fill');
+                        if (textSpan) textSpan.textContent = 'Liked';
+                        showToast('Saved to Wishlist', 'bi-heart-fill');
+                    } else {
+                        btnElement.classList.remove('active');
+                        if (icon) icon.classList.replace('bi-heart-fill', 'bi-heart');
+                        if (textSpan) textSpan.textContent = 'Like';
+                        showToast('Removed from Wishlist', 'bi-heart');
+                    }
+
+                    if (window.location.pathname === '/wishlist/') {
+                        const col = btnElement.closest('[class*="col-"]');
+                        if (col) col.remove();
+                        if (document.querySelectorAll('.wishlist-item-col').length === 0) {
+                            location.reload();
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Wishlist error:', error);
+                showToast('Something went wrong', 'bi-exclamation-triangle-fill', 'error');
+            }
+        }
+
+        async function handleAddToBag(formElement, message = 'Added to your bag') {
+            try {
+                const formData = new FormData(formElement);
+                formData.append('ajax', 'true');
+
+                const response = await fetch(formElement.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+
+                const data = await response.json();
+                if (response.ok && data.status === 'success') {
+                    updateBagCount(data.cart_count);
+                    if (message) showToast(message, 'bi-bag-check-fill');
+                    return true;
+                } else {
+                    showToast(data.message || 'Could not add to bag', 'bi-exclamation-triangle-fill', 'error');
+                    return false;
+                }
+            } catch (error) {
+                console.error('Cart error:', error);
+                showToast('Could not add to bag', 'bi-exclamation-triangle-fill', 'error');
+            }
+            return false;
+        }
+
+        function updateBagCount(count) {
+            const badge = document.getElementById('bagCountBadge');
+            if (badge) {
+                badge.textContent = count || 0;
+                badge.style.display = 'inline-flex';
+            }
+        }
+
+        window.dismissWelcomeCard = function () {
+            const card = document.getElementById('snWelcomeCard');
+            if (!card) return;
+            card.classList.add('is-leaving');
+            setTimeout(() => card.remove(), 420);
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Auto-dismiss first-time welcome card after 4.5s (pauses on hover)
+            const welcomeCard = document.getElementById('snWelcomeCard');
+            if (welcomeCard) {
+                let remaining = 4500;
+                let started = Date.now();
+                let timer = setTimeout(window.dismissWelcomeCard, remaining);
+                welcomeCard.addEventListener('mouseenter', () => {
+                    clearTimeout(timer);
+                    remaining = Math.max(400, remaining - (Date.now() - started));
+                });
+                welcomeCard.addEventListener('mouseleave', () => {
+                    started = Date.now();
+                    timer = setTimeout(window.dismissWelcomeCard, remaining);
+                });
+            }
+
+            // Auto-dismiss standard alert banners after 4.5s
+            document.querySelectorAll('.sn-auto-alert').forEach(el => {
+                setTimeout(() => {
+                    try {
+                        bootstrap.Alert.getOrCreateInstance(el).close();
+                    } catch (e) {
+                        el.remove();
+                    }
+                }, 4500);
+            });
+
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                    }
+                });
+            }, {
+                threshold: 0.08,
+                rootMargin: '0px 0px -30px 0px'
+            });
+
+            document.querySelectorAll('.animate-reveal').forEach(el => {
+                revealObserver.observe(el);
+            });
+
+            // Top-to-Bottom Profile Dropdown
+            const profileWrap = document.getElementById('snProfileWrap');
+            const profileToggle = document.getElementById('snProfileToggle');
+            if (profileWrap && profileToggle) {
+                function setProfileOpen(open) {
+                    profileWrap.classList.toggle('is-open', open);
+                    profileToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                }
+                profileToggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (searchPopover) searchPopover.classList.add('d-none');
+                    setProfileOpen(!profileWrap.classList.contains('is-open'));
+                });
+                document.addEventListener('click', (e) => {
+                    if (!profileWrap.contains(e.target)) setProfileOpen(false);
+                });
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') setProfileOpen(false);
+                });
+            }
+
+            // Navbar Search Popover Toggle
+            const searchToggleBtn = document.getElementById('snSearchToggle');
+            const searchPopover = document.getElementById('snNavSearchPopover');
+            const searchInput = document.getElementById('navSearchInput');
+            const suggestBox = document.getElementById('searchSuggestBox');
+
+            if (searchToggleBtn && searchPopover) {
+                function setSearchOpen(open) {
+                    searchPopover.classList.toggle('d-none', !open);
+                    searchToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    if (open && searchInput) {
+                        setTimeout(() => searchInput.focus(), 40);
+                    }
+                }
+                searchToggleBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    setSearchOpen(searchPopover.classList.contains('d-none'));
+                });
+                document.addEventListener('click', (e) => {
+                    if (!searchPopover.contains(e.target) && e.target !== searchToggleBtn) {
+                        setSearchOpen(false);
+                    }
+                });
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') setSearchOpen(false);
+                });
+            }
+
+            // Live Search Autocomplete
+            if (searchInput && suggestBox) {
+                let debounceTimer = null;
+
+                function hideSuggest() {
+                    suggestBox.style.display = 'none';
+                    suggestBox.innerHTML = '';
+                }
+
+                searchInput.addEventListener('input', () => {
+                    const q = searchInput.value.trim();
+                    clearTimeout(debounceTimer);
+                    if (q.length < 2) {
+                        hideSuggest();
+                        return;
+                    }
+                    debounceTimer = setTimeout(async () => {
+                        try {
+                            const res = await fetch(`/api/search-suggest/?q=${encodeURIComponent(q)}`);
+                            if (!res.ok) return;
+                            const data = await res.json();
+                            if (!data.results || data.results.length === 0) {
+                                suggestBox.innerHTML = '<div class="p-3 small text-center" style="color:var(--text-muted);">No matching styles found</div>';
+                                suggestBox.style.display = 'block';
+                                return;
+                            }
+                            suggestBox.innerHTML = data.results.map(item => `
+                                <a href="${item.url}" class="d-flex align-items-center gap-3 p-2 px-3 text-decoration-none border-bottom"
+                                   style="border-color: var(--blush-tint) !important; color: var(--primary-dark); transition: background 0.15s;"
+                                   onmouseover="this.style.background='var(--blush-soft)'" onmouseout="this.style.background='#fff'">
+                                    ${item.image
+                                        ? `<img src="${item.image}" style="width:44px; height:54px; object-fit:cover; border-radius:6px; background:var(--blush-soft); flex-shrink:0;">`
+                                        : `<div style="width:44px; height:54px; border-radius:6px; background:var(--blush-soft); color:var(--wine); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.75rem; flex-shrink:0;">SN</div>`
+                                    }
+                                    <div class="flex-grow-1 overflow-hidden">
+                                        <div class="fw-medium small text-truncate">${item.name}</div>
+                                        <div style="font-size:0.68rem; letter-spacing:0.1em; color:var(--text-muted);">${item.category.toUpperCase()}</div>
+                                    </div>
+                                    <div class="fw-semibold small" style="color:var(--wine); white-space:nowrap;">₹${item.price}</div>
+                                </a>
+                            `).join('') + `<a href="{% url 'shop' %}?q=${encodeURIComponent(q)}" class="d-block text-center p-2 small fw-semibold text-decoration-none" style="background:var(--blush-soft); color:var(--wine); letter-spacing:0.06em;">View all results →</a>`;
+                            suggestBox.style.display = 'block';
+                        } catch (err) {
+                            hideSuggest();
+                        }
+                    }, 200);
+                });
+
+                document.addEventListener('click', (e) => {
+                    if (!suggestBox.contains(e.target) && e.target !== searchInput) {
+                        hideSuggest();
+                    }
+                });
+                searchInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') hideSuggest();
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

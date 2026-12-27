@@ -1,0 +1,49 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}Bulk Upload New Products | {{ site_title }}{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+  &rsaquo; <a href="{% url 'admin:app_list' app_label='store' %}">Store</a>
+  &rsaquo; <a href="{% url 'admin:store_product_changelist' %}">Products</a>
+  &rsaquo; Bulk Upload New Products
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="sn-bulk-card">
+  <p class="sn-bulk-lead">
+    Select multiple photos at once — <strong>each photo creates its own separate product card</strong> on the storefront.
+    Product names are cleaned from filenames automatically (or generated via AI if enabled below).
+  </p>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if form.errors %}
+      <div class="errornote">Please review the highlighted fields below and try again.</div>
+    {% endif %}
+
+    <fieldset class="module aligned sn-bulk-fieldset">
+      {% for field in form %}
+        <div class="form-row sn-bulk-row">
+          <label for="{{ field.id_for_label }}" class="sn-bulk-label">{{ field.label }}</label>
+          <div class="sn-bulk-field">
+            {{ field }}
+            {% if field.help_text %}
+              <div class="help">{{ field.help_text }}</div>
+            {% endif %}
+            {{ field.errors }}
+          </div>
+        </div>
+      {% endfor %}
+    </fieldset>
+
+    <div class="submit-row">
+      <input type="submit" value="Create Separate Products" class="default">
+      <a href="{% url 'admin:store_product_changelist' %}" class="sn-btn-cancel">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "admin/change_list.html" %}
+{% load i18n %}
+
+{% block object-tools-items %}
+  <li>
+    <a href="{% url 'admin:store_product_bulk_upload' %}" class="addlink" style="background: #5C1A2B; color: #fff;">
+      Bulk Upload New Products
+    </a>
+  </li>
+  {{ block.super }}
+{% endblock %}

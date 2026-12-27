@@ -1,0 +1,51 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'backend/**'
+      - 'manage.py'
+      - 'requirements.txt'
+      - '.github/workflows/backend.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - 'manage.py'
+      - 'requirements.txt'
+      - '.github/workflows/backend.yml'
+  workflow_dispatch:
+
+jobs:
+  backend-tests:
+    name: Django Checks, Migrations & Test Suite
+    runs-on: ubuntu-latest
+
+    env:
+      SECRET_KEY: ci-backend-test-secret-key
+      DEBUG: 'False'
+      ALLOWED_HOSTS: testserver,127.0.0.1,localhost
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Django system check & migration verification
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+
+      - name: Collect static files for WhiteNoise test runner
+        run: python manage.py collectstatic --noinput
+
+      - name: Run Django backend test suite
+        run: python manage.py test backend -t backend

@@ -1,0 +1,65 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Saved Addresses | StyleNest{% endblock %}
+
+{% block content %}
+<div class="container py-5 mb-5">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4 pb-3 border-bottom" style="border-color: var(--border-subtle) !important;">
+        <div>
+            <p class="text-uppercase mb-1" style="font-size: 0.68rem; letter-spacing: 0.2em; color: var(--wine-soft); font-weight: 600;">Faster Checkout</p>
+            <h2 class="mb-0" style="font-size: 2.1rem; color: var(--wine-dark);">Saved <em style="color: var(--wine-soft);">Addresses</em></h2>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-trendy px-3 py-2 small">
+                <i class="bi bi-arrow-left me-1"></i> Dashboard
+            </a>
+            <a href="{% url 'address_add' %}" class="btn btn-trendy px-4 py-2 small">
+                <i class="bi bi-plus-lg me-1"></i> Add Address
+            </a>
+        </div>
+    </div>
+
+    {% if addresses %}
+    <div class="row g-4">
+        {% for addr in addresses %}
+        <div class="col-md-6">
+            <div class="sn-card p-4 h-100 d-flex flex-column" style="{% if addr.is_default %}border-color: var(--wine) !important; box-shadow: 0 12px 30px rgba(92,26,43,0.12);{% endif %}">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge rounded-pill text-uppercase px-3 py-1" style="background: var(--blush-soft); color: var(--wine-dark); border: 1px solid var(--border-strong); letter-spacing: 0.08em; font-size: 0.68rem;">{{ addr.label }}</span>
+                        {% if addr.is_default %}
+                        <span class="badge rounded-pill text-uppercase px-3 py-1" style="background: var(--wine); color: #fff; letter-spacing: 0.08em; font-size: 0.68rem;">Default</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <h5 class="mb-1" style="font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--wine-dark);">{{ addr.full_name }}</h5>
+                <p class="small mb-2" style="color: var(--text-muted); line-height: 1.6; white-space: pre-line;">{{ addr.formatted }}</p>
+                <p class="small fw-semibold mb-4" style="color: var(--primary-dark);"><i class="bi bi-telephone me-1" style="color: var(--wine);"></i> {{ addr.phone }}</p>
+
+                <div class="mt-auto pt-3 border-top d-flex flex-wrap gap-2 align-items-center" style="border-color: var(--border-subtle) !important;">
+                    <a href="{% url 'address_edit' addr.pk %}" class="btn btn-outline-trendy btn-sm px-3">Edit</a>
+                    {% if not addr.is_default %}
+                    <form method="POST" action="{% url 'address_set_default' addr.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-trendy btn-sm px-3">Set Default</button>
+                    </form>
+                    {% endif %}
+                    <form method="POST" action="{% url 'address_delete' addr.pk %}" class="d-inline ms-auto" onsubmit="return confirm('Remove this saved address?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm px-3" style="border-radius: 999px; border: 1px solid #E4B4B4; color: #9E1F32; background: #FDECEC;">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="sn-card p-5 text-center">
+        <i class="bi bi-geo-alt d-block mb-2" style="font-size: 3rem; color: var(--wine-soft);"></i>
+        <h4 style="font-family: 'Playfair Display', serif; color: var(--wine-dark);">No Saved Addresses</h4>
+        <p class="small mb-4" style="color: var(--text-muted);">Add your delivery address once and breeze through checkout.</p>
+        <a href="{% url 'address_add' %}" class="btn btn-trendy px-5 py-3">Add Your First Address</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

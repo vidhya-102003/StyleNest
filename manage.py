@@ -2,11 +2,24 @@
 """Django's command-line utility for administrative tasks."""
 import os
 import sys
+from pathlib import Path
 
 
 def main():
     """Run administrative tasks."""
-    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'CrazyGirl.settings')
+    backend_dir = str(Path(__file__).resolve().parent / 'backend')
+    if backend_dir not in sys.path:
+        sys.path.insert(0, backend_dir)
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'StyleNest.settings')
+    # Ensure `python manage.py test` from root discovers apps under backend/
+    if (
+        len(sys.argv) >= 2
+        and sys.argv[1] == 'test'
+        and not any(a for a in sys.argv[2:] if not a.startswith('-'))
+        and '-t' not in sys.argv
+        and '--top-level-directory' not in sys.argv
+    ):
+        sys.argv.extend(['backend', '-t', backend_dir])
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:

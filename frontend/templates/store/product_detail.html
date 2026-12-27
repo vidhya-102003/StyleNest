@@ -1,0 +1,711 @@
+{% extends 'store/base.html' %}
+{% load static %}
+{% block title %}{{ product.name }} | STYLENEST{% endblock %}
+
+{% block meta %}
+    <!-- Open Graph / Social Media Meta Tags -->
+    <meta property="og:type" content="product">
+    <meta property="og:title" content="{{ product.name }} | STYLENEST">
+    <meta property="og:description" content="{{ product.description|truncatewords:20 }}">
+    {% if product.image %}
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ product.image.url }}">
+    {% else %}
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'stylenest-hero.jpg' %}">
+    {% endif %}
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta property="product:price:amount" content="{{ product.effective_price }}">
+    <meta property="product:price:currency" content="INR">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ product.name }} | STYLENEST">
+    <meta name="twitter:description" content="{{ product.description|truncatewords:20 }}">
+    {% if product.image %}
+    <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{{ product.image.url }}">
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-5 mb-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-5">
+        <ol class="breadcrumb" style="font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase;">
+            <li class="breadcrumb-item"><a href="/" class="text-muted text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'category_detail' product.category.id %}" class="text-muted text-decoration-none">{{ product.category }}</a></li>
+            <li class="breadcrumb-item active text-dark" aria-current="page">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row gx-lg-5">
+        <!-- Multi-Image Gallery with Zoom -->
+        <div class="col-md-5 mb-4 mb-md-0">
+            {% if gallery_images %}
+            <div class="sn-card overflow-hidden position-relative mb-3" style="cursor: zoom-in; background: var(--blush-soft);" onclick="openLightbox(document.getElementById('mainProductImage').src)">
+                <img id="mainProductImage" src="{{ gallery_images.0.url }}" alt="{{ gallery_images.0.alt }}" class="w-100" style="object-fit: cover; object-position: center top; aspect-ratio: 3/4; max-height: 580px;">
+                <span class="position-absolute bottom-0 end-0 m-3 badge rounded-pill small fw-medium" style="background: rgba(255,255,255,0.92); color: var(--wine-dark); border: 1px solid var(--border-subtle); letter-spacing: 0.08em;">
+                    <i class="bi bi-zoom-in me-1"></i> Zoom
+                </span>
+            </div>
+            {% if gallery_images|length > 1 %}
+            <div class="d-flex gap-2 flex-wrap" id="galleryThumbs">
+                {% for gimg in gallery_images %}
+                <button type="button"
+                        class="gallery-thumb border bg-white p-0 overflow-hidden {% if forloop.first %}border-2{% endif %}"
+                        data-url="{{ gimg.url }}"
+                        data-color="{{ gimg.color }}"
+                        onclick="switchMainImage(this)"
+                        style="width: 70px; height: 90px; cursor: pointer; border-radius: 10px; border-color: {% if forloop.first %}var(--wine){% else %}var(--border-subtle){% endif %} !important;">
+                    <img src="{{ gimg.url }}" alt="{{ gimg.alt }}" style="width: 100%; height: 100%; object-fit: cover;">
+                </button>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="sn-card d-flex align-items-center justify-content-center" style="height:500px; background: var(--blush-soft); font-family: 'Playfair Display', serif; font-size: 4rem; color: var(--wine);">
+                SN
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Product Info -->
+        <div class="col-md-7 d-flex flex-column justify-content-center py-2">
+            {% if is_upcoming_drop %}
+            <div class="p-3 px-4 mb-4 text-white" style="background: var(--wine-dark); border-radius: 12px; box-shadow: var(--shadow-soft);">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <span class="small text-uppercase fw-semibold" style="color: var(--blush); letter-spacing: 0.16em;">
+                        <i class="bi bi-lightning-charge-fill me-1"></i> Dropping In
+                    </span>
+                    <span id="dropCountdown" class="fs-5 fw-semibold" style="font-family: 'Playfair Display', serif;" data-drop="{{ drop_at_iso }}">--:--:--</span>
+                </div>
+            </div>
+            {% endif %}
+
+            <h1 class="display-5 fw-bold mb-1">{{ product.name }}</h1>
+
+            <!-- Star Rating Display -->
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <div style="color: var(--accent-pop);">
+                    {% for i in stars %}
+                        <i class="bi {% if i <= avg_rating %}bi-star-fill{% else %}bi-star{% endif %}"></i>
+                    {% endfor %}
+                </div>
+                <span class="text-muted small">({{ reviews|length }} Review{{ reviews|length|pluralize }})</span>
+            </div>
+
+            <p class="mb-3">
+                <a href="/?category={{ product.category.id }}" class="text-decoration-none fw-bold" style="letter-spacing: 2px; text-transform: uppercase; font-size: 0.85rem; color: var(--accent-pop);">
+                    {{ product.category }}
+                </a>
+            </p>
+
+            <h3 class="mb-3" style="font-family: 'Montserrat', sans-serif; font-weight: 600;">
+                {% if product.on_sale %}
+                    <span style="color: var(--accent-pop);">₹{{ product.discount_price|floatformat:0 }}</span>
+                    <span class="text-muted text-decoration-line-through ms-2" style="font-size: 1.1rem; font-weight: 400;">₹{{ product.price|floatformat:0 }}</span>
+                {% else %}
+                    ₹{{ product.price|floatformat:0 }}
+                {% endif %}
+            </h3>
+
+            <!-- Wishlist / Like Button (AJAX) -->
+            {% if request.user.is_authenticated %}
+            <div class="mb-4 d-inline-block">
+                <button type="button"
+                    onclick="toggleWishlist({{ product.pk }}, this)"
+                    class="btn d-flex align-items-center gap-2 px-4 py-2 wishlist-detail-btn {% if is_wished %}active{% endif %}">
+                    <i class="bi {% if is_wished %}bi-heart-fill{% else %}bi-heart{% endif %}" style="font-size: 1.1rem;"></i>
+                    <span class="btn-text">{% if is_wished %}Liked{% else %}Like{% endif %}</span>
+                </button>
+            </div>
+            {% else %}
+            <div class="mb-4 d-inline-block">
+                <a href="/accounts/login/?next={{ request.path }}"
+                    class="btn d-flex align-items-center gap-2 px-4 py-2 wishlist-detail-btn text-decoration-none">
+                    <i class="bi bi-heart" style="font-size: 1.1rem;"></i>
+                    <span class="btn-text">Like</span>
+                </a>
+            </div>
+            {% endif %}
+
+            <div class="mb-4">
+                <p style="line-height: 1.8; color: #555;">{{ product.description }}</p>
+            </div>
+
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <p class="mb-0" style="font-size: 0.9rem; letter-spacing: 1px;">AVAILABILITY:</p>
+                <span id="stockStatus" style="font-weight: 700; font-size: 0.9rem; letter-spacing: 1px; color: {% if total_stock > 0 %}#6b8e23{% else %}#dc3545{% endif %};">
+                    {% if is_upcoming_drop %}
+                        UPCOMING DROP
+                    {% elif total_stock > 0 %}
+                        {% if total_stock <= 5 %}ONLY {{ total_stock }} LEFT!{% else %}IN STOCK ({{ total_stock }}){% endif %}
+                    {% else %}
+                        SOLD OUT
+                    {% endif %}
+                </span>
+            </div>
+
+            <hr class="mb-4" style="opacity: 0.1;">
+
+            {% if colors %}
+            <div class="mb-3">
+                <p class="mb-2" style="font-size: 0.85rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">Select Color</p>
+                <div class="d-flex flex-wrap gap-2" id="colorOptions">
+                    {% for color in colors %}
+                    <button type="button"
+                        class="color-btn"
+                        data-color="{{ color }}"
+                        onclick="selectColor(this)"
+                        style="
+                            padding: 0.45rem 0.9rem;
+                            border: 2px solid #2a2a2a;
+                            background: #fff;
+                            color: #1c1c1c;
+                            font-family: 'Montserrat', sans-serif;
+                            font-weight: 700;
+                            font-size: 0.75rem;
+                            letter-spacing: 1px;
+                            cursor: pointer;
+                            transition: all 0.2s ease;
+                        ">{{ color }}</button>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Size Selector + Size Guide Modal Trigger -->
+            {% if sizes|length == 1 and sizes.0 == 'OS' or not has_variants and "bag" in product.category.name|lower or not has_variants and "accessor" in product.category.name|lower %}
+            <div class="mb-4 d-flex align-items-center gap-3">
+                <p class="mb-0" style="font-size: 0.85rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">Size:</p>
+                <span class="badge rounded-pill px-3 py-2" style="background: var(--blush-soft); color: var(--wine-dark); border: 1px solid var(--border-subtle); font-size: 0.78rem; letter-spacing: 0.06em;">One Size</span>
+            </div>
+            {% else %}
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <p class="mb-0" style="font-size: 0.85rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">Select Size</p>
+                    <button type="button" class="btn btn-link p-0 text-dark small fw-bold text-uppercase" data-bs-toggle="modal" data-bs-target="#sizeGuideModal" style="font-size: 0.75rem; letter-spacing: 1px;">
+                        <i class="bi bi-rulers me-1" style="color: var(--accent-pop);"></i> Size Guide
+                    </button>
+                </div>
+                <div class="d-flex flex-wrap gap-2" id="sizeOptions">
+                    {% for size in sizes %}
+                    <button type="button"
+                        class="size-btn"
+                        data-size="{{ size }}"
+                        onclick="selectSize(this)"
+                        style="
+                            min-width: 52px;
+                            padding: 0.5rem 0.8rem;
+                            border: 2px solid #2a2a2a;
+                            background: #fff;
+                            color: #1c1c1c;
+                            font-family: 'Montserrat', sans-serif;
+                            font-weight: 700;
+                            font-size: 0.8rem;
+                            letter-spacing: 1px;
+                            cursor: pointer;
+                            transition: all 0.2s ease;
+                        ">{{ size }}</button>
+                    {% endfor %}
+                </div>
+                <p id="sizeError" class="text-danger small fw-bold mt-2 mb-0" style="display: none;">Please select a size first.</p>
+            </div>
+            {% endif %}
+
+            <!-- Add to Bag Form (AJAX) -->
+            <form method="POST" action="/cart/add/{{ product.pk }}/" id="addToBagForm" onsubmit="event.preventDefault(); if(validateSize()) handleAddToBag(this);">
+                {% csrf_token %}
+                <input type="hidden" name="size" id="selectedSize" value="{% if sizes|length == 1 and sizes.0 == 'OS' or not has_variants and 'bag' in product.category.name|lower or not has_variants and 'accessor' in product.category.name|lower %}OS{% endif %}">
+                <input type="hidden" name="color" id="selectedColor" value="">
+                <input type="hidden" name="variant_id" id="selectedVariantId" value="">
+
+                <!-- Quantity Selector -->
+                <div class="mb-4">
+                    <p class="mb-2" style="font-size: 0.85rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">Quantity</p>
+                    <div class="d-flex align-items-center" style="border: 2px solid #2a2a2a; width: fit-content; background: #fff;">
+                        <button type="button" class="btn btn-link text-dark p-2" onclick="changeQty(-1)" style="text-decoration: none; width: 45px; border-right: 1px solid #ddd; border-radius:0;">
+                            <i class="bi bi-dash-lg" style="font-weight: bold;"></i>
+                        </button>
+                        <input type="number" id="quantityDisplay" value="1" min="1" max="{{ total_stock }}"
+                            style="width: 60px; border: none; text-align: center; font-weight: 700; background: transparent; font-family: 'Montserrat', sans-serif;" readonly>
+                        <input type="hidden" name="quantity" id="quantityHidden" value="1">
+                        <button type="button" class="btn btn-link text-dark p-2" onclick="changeQty(1)" style="text-decoration: none; width: 45px; border-left: 1px solid #ddd; border-radius:0;">
+                            <i class="bi bi-plus-lg" style="font-weight: bold;"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mb-3">
+                    <button type="submit" id="addToBagBtn" class="btn btn-trendy py-3 flex-grow-1 d-flex align-items-center justify-content-center gap-2"
+                        {% if total_stock <= 0 or is_upcoming_drop %}disabled{% endif %}
+                        style="font-size: 0.85rem;">
+                        <i class="bi bi-bag" style="font-size: 1rem;"></i>
+                        <span id="addToBagText">{% if is_upcoming_drop %}Dropping Soon{% elif total_stock <= 0 %}Sold Out{% else %}Add to Bag{% endif %}</span>
+                    </button>
+
+                    <button type="button" id="buyNowBtn" class="btn btn-outline-trendy py-3 flex-grow-1 buy-now-btn d-flex align-items-center justify-content-center gap-2"
+                        {% if total_stock <= 0 or is_upcoming_drop %}disabled{% endif %}
+                        onclick="if(validateSize()) buyNow(document.getElementById('addToBagForm'));"
+                        style="font-size: 0.85rem;">
+                        Buy Now
+                    </button>
+                </div>
+            </form>
+
+            <!-- Back in Stock Notification Box -->
+            <div id="notifyBox" class="sn-card p-3 mb-3" style="background: var(--blush-soft); display: {% if total_stock <= 0 and not is_upcoming_drop %}block{% else %}none{% endif %};">
+                <p class="small fw-semibold mb-2" style="letter-spacing: 0.08em; color: var(--wine-dark);">
+                    <i class="bi bi-bell-fill me-1" style="color: var(--wine);"></i> Notify me when back in stock
+                </p>
+                <form id="notifyForm" action="{% url 'back_in_stock_alert' product.pk %}" method="POST" class="d-flex gap-2" onsubmit="event.preventDefault(); submitBackInStock(this);">
+                    {% csrf_token %}
+                    <input type="hidden" name="variant_id" id="notifyVariantId" value="">
+                    <input type="email" name="email" required class="form-control" placeholder="your@email.com" value="{% if request.user.is_authenticated %}{{ request.user.email }}{% endif %}">
+                    <button type="submit" class="btn btn-trendy px-4">Notify</button>
+                </form>
+            </div>
+
+            <p class="text-center fw-bold mt-2" style="font-size: 0.8rem; letter-spacing: 1px; color: #1c1c1c;">
+                <i class="bi bi-shield-check me-2" style="color: var(--accent-pop);"></i>SECURE CHECKOUT & FREE RETURNS
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Reviews Section -->
+<div class="container py-5 border-top" style="border-color: #ddd !important;">
+    <div class="row">
+        <!-- Review List & Fit Summary -->
+        <div class="col-lg-8 mb-5 mb-lg-0">
+            <h3 class="brand-font mb-4" style="font-size: 1.8rem;">CUSTOMER <span style="color: var(--accent-pop);">REVIEWS</span></h3>
+
+            {% if fit_summary %}
+            <div class="sn-card p-3 mb-4" style="background: var(--blush-soft);">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="brand-font small" style="letter-spacing: 1px;">HOW IT FITS</span>
+                    <span class="text-muted small">Based on {{ fit_summary.total }} review{{ fit_summary.total|pluralize }}</span>
+                </div>
+                <div class="d-flex justify-content-between small fw-bold mb-1">
+                    <span>Runs Small ({{ fit_summary.runs_small_pct }}%)</span>
+                    <span style="color: var(--accent-pop);">True to Size ({{ fit_summary.true_to_size_pct }}%)</span>
+                    <span>Runs Large ({{ fit_summary.runs_large_pct }}%)</span>
+                </div>
+                <div class="progress rounded-pill border" style="height: 10px; border-color: var(--border-strong) !important; background: #fff;">
+                    <div class="progress-bar bg-warning" style="width: {{ fit_summary.runs_small_pct }}%;"></div>
+                    <div class="progress-bar" style="width: {{ fit_summary.true_to_size_pct }}%; background: var(--wine);"></div>
+                    <div class="progress-bar" style="width: {{ fit_summary.runs_large_pct }}%; background: var(--wine-dark);"></div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if reviews %}
+                {% for review in reviews %}
+                <div class="mb-4 pb-4 border-bottom" style="border-color: #eee !important;">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <p class="mb-0 fw-bold brand-font" style="font-size: 0.9rem;">{{ review.user.username }}</p>
+                                {% if review.is_verified_buyer %}
+                                <span class="badge rounded-pill text-uppercase" style="background: #2f6f52; font-size: 0.6rem; letter-spacing: 0.08em;">
+                                    <i class="bi bi-patch-check-fill me-1"></i> Verified Buyer
+                                </span>
+                                {% endif %}
+                                {% if review.fit_feedback %}
+                                <span class="badge rounded-pill border" style="background: var(--blush-soft); color: var(--wine-dark); border-color: var(--border-strong) !important; font-size: 0.6rem;">
+                                    Fit: {{ review.get_fit_feedback_display }}
+                                </span>
+                                {% endif %}
+                            </div>
+                            <div style="color: var(--accent-pop); font-size: 0.75rem;">
+                                {% for i in stars %}
+                                    <i class="bi {% if i <= review.rating %}bi-star-fill{% else %}bi-star{% endif %}"></i>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <span class="text-muted small">{{ review.created_at|date:"M d, Y" }}</span>
+                    </div>
+                    <p class="mb-2 text-muted" style="font-size: 0.95rem; line-height: 1.6;">{{ review.comment }}</p>
+                    {% if review.image %}
+                    <img src="{{ review.image.url }}" alt="Review photo" class="border p-1 bg-white" style="width: 96px; height: 96px; object-fit: cover; cursor: zoom-in; border-radius: 10px; border-color: var(--border-strong) !important;" onclick="openLightbox(this.src)">
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">No reviews yet. Be the first to share your thoughts!</p>
+            {% endif %}
+        </div>
+
+        <!-- Review Form -->
+        <div class="col-lg-4">
+            <div class="sn-card p-4">
+                <h4 class="brand-font mb-4" style="font-size: 1.2rem;">{% if user_review %}UPDATE YOUR REVIEW{% else %}WRITE A REVIEW{% endif %}</h4>
+                {% if request.user.is_authenticated %}
+                <form method="POST" action="{% url 'submit_review' product.pk %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">RATING</label>
+                        <div class="star-rating">
+                            <input type="radio" id="star5" name="rating" value="5" {% if user_review and user_review.rating == 5 %}checked{% endif %} required /><label for="star5" title="5 stars"><i class="bi bi-star-fill"></i></label>
+                            <input type="radio" id="star4" name="rating" value="4" {% if user_review and user_review.rating == 4 %}checked{% endif %} /><label for="star4" title="4 stars"><i class="bi bi-star-fill"></i></label>
+                            <input type="radio" id="star3" name="rating" value="3" {% if user_review and user_review.rating == 3 %}checked{% endif %} /><label for="star3" title="3 stars"><i class="bi bi-star-fill"></i></label>
+                            <input type="radio" id="star2" name="rating" value="2" {% if user_review and user_review.rating == 2 %}checked{% endif %} /><label for="star2" title="2 stars"><i class="bi bi-star-fill"></i></label>
+                            <input type="radio" id="star1" name="rating" value="1" {% if user_review and user_review.rating == 1 %}checked{% endif %} /><label for="star1" title="1 star"><i class="bi bi-star-fill"></i></label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">HOW DID IT FIT?</label>
+                        <select name="fit_feedback" class="form-select">
+                            <option value="">Select fit (optional)</option>
+                            <option value="runs_small" {% if user_review and user_review.fit_feedback == 'runs_small' %}selected{% endif %}>Runs Small</option>
+                            <option value="true_to_size" {% if user_review and user_review.fit_feedback == 'true_to_size' %}selected{% endif %}>True to Size</option>
+                            <option value="runs_large" {% if user_review and user_review.fit_feedback == 'runs_large' %}selected{% endif %}>Runs Large</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="comment" class="form-label small fw-bold">COMMENT</label>
+                        <textarea class="form-control" id="comment" name="comment" rows="3" required placeholder="Tell us what you think...">{% if user_review %}{{ user_review.comment }}{% endif %}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">ADD A PHOTO (OPTIONAL)</label>
+                        <input type="file" name="image" accept="image/*" class="form-control">
+                    </div>
+                    <button type="submit" class="btn btn-trendy w-100">{% if user_review %}UPDATE REVIEW{% else %}SUBMIT REVIEW{% endif %}</button>
+                </form>
+                {% else %}
+                <p class="small text-muted mb-0">Please <a href="/accounts/login/?next={{ request.path }}" class="text-dark fw-bold">Log In</a> to leave a review.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Complete the Look -->
+{% if complete_the_look %}
+<div class="container py-5 border-top" style="border-color: #ddd !important;">
+    <h3 class="brand-font mb-4 text-center" style="font-size: 2rem;">COMPLETE THE <span style="color: var(--accent-pop);">LOOK</span></h3>
+    <div class="row g-4">
+        {% for look in complete_the_look %}
+        <div class="col-6 col-md-3">
+            <div class="card h-100 product-card" style="position: relative;">
+                <a href="{% url 'product_detail' look.pk %}" class="text-decoration-none">
+                    <div class="product-img-wrap">
+                        {% if look.image %}
+                        <img src="{{ look.image.url }}" alt="{{ look.name }}">
+                        {% else %}
+                        <div class="w-100 h-100 d-flex align-items-center justify-content-center" style="color: var(--wine); font-family: 'Playfair Display', serif; font-size: 1.8rem;">SN</div>
+                        {% endif %}
+                    </div>
+                    <div class="card-body text-center p-3">
+                        <div class="text-muted small text-uppercase mb-1" style="font-size: 0.65rem; letter-spacing: 0.14em;">{{ look.category.name }}</div>
+                        <h6 class="fw-medium mb-1 text-dark text-truncate" style="font-size: 0.9rem;">{{ look.name }}</h6>
+                        <p class="fw-semibold mb-0" style="color: var(--wine); font-size: 1rem;">₹{{ look.effective_price|floatformat:0 }}</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Related Products Section -->
+{% if related_products %}
+<div class="container py-5 border-top" style="border-color: #ddd !important;">
+    <h3 class="brand-font mb-4 text-center" style="font-size: 2rem;">YOU MAY ALSO <span style="color: var(--accent-pop);">LIKE</span></h3>
+    <div class="row g-4">
+        {% for rel in related_products %}
+        <div class="col-6 col-md-3">
+            <div class="card h-100 product-card" style="position: relative;">
+                {% if request.user.is_authenticated %}
+                <button type="button"
+                    onclick="toggleWishlist({{ rel.pk }}, this)"
+                    class="heart-btn {% if rel.pk in wished_ids %}active{% endif %}"
+                    style="position: absolute; top: 10px; right: 10px; z-index: 5;"
+                    title="Like this product">
+                    <i class="bi {% if rel.pk in wished_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                </button>
+                {% endif %}
+                <a href="{% url 'product_detail' rel.pk %}" class="text-decoration-none">
+                    <div class="product-img-wrap">
+                        {% if rel.image %}
+                        <img src="{{ rel.image.url }}" alt="{{ rel.name }}">
+                        {% else %}
+                        <div class="w-100 h-100 d-flex align-items-center justify-content-center" style="color: var(--wine); font-family: 'Playfair Display', serif; font-size: 1.8rem;">SN</div>
+                        {% endif %}
+                    </div>
+                    <div class="card-body text-center p-3">
+                        <h6 class="fw-medium mb-1 text-dark text-truncate" style="font-size: 0.9rem;">{{ rel.name }}</h6>
+                        <p class="fw-semibold mb-0" style="color: var(--wine); font-size: 1rem;">₹{{ rel.effective_price|floatformat:0 }}</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Recently Viewed -->
+{% if recently_viewed %}
+<div class="container py-5 border-top" style="border-color: #ddd !important;">
+    <h3 class="brand-font mb-4 text-center" style="font-size: 1.6rem;">RECENTLY <span style="color: var(--accent-pop);">VIEWED</span></h3>
+    <div class="row g-3">
+        {% for rv in recently_viewed %}
+        <div class="col-6 col-md-3">
+            <a href="{% url 'product_detail' rv.pk %}" class="text-decoration-none">
+                <div class="card h-100 product-card">
+                    <div class="product-img-wrap">
+                        {% if rv.image %}
+                        <img src="{{ rv.image.url }}" alt="{{ rv.name }}">
+                        {% else %}
+                        <div class="w-100 h-100 d-flex align-items-center justify-content-center" style="color: var(--wine); font-family: 'Playfair Display', serif; font-size: 1.8rem;">SN</div>
+                        {% endif %}
+                    </div>
+                    <div class="card-body text-center p-2">
+                        <div class="fw-medium text-dark text-truncate" style="font-size: 0.85rem;">{{ rv.name }}</div>
+                        <div class="fw-semibold small" style="color: var(--wine);">₹{{ rv.effective_price|floatformat:0 }}</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Size Guide Modal -->
+<div class="modal fade" id="sizeGuideModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border" style="border-radius: 16px; border-color: var(--border-subtle) !important; box-shadow: var(--shadow-hover);">
+            <div class="modal-header border-bottom" style="border-color: var(--border-subtle) !important;">
+                <h5 class="modal-title brand-font" style="color: var(--wine-dark);">Size <em style="color: var(--wine-soft);">Guide</em></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted mb-3">All measurements are in inches. Between sizes? Size up for an effortless relaxed drape.</p>
+                <div class="table-responsive">
+                    <table class="table table-bordered text-center align-middle small mb-0" style="border-color: var(--border-subtle);">
+                        <thead class="table-dark">
+                            <tr><th>SIZE</th><th>BUST</th><th>WAIST</th><th>HIPS</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td class="fw-bold">XS</td><td>30–32</td><td>23–25</td><td>33–35</td></tr>
+                            <tr><td class="fw-bold">S</td><td>32–34</td><td>25–27</td><td>35–37</td></tr>
+                            <tr><td class="fw-bold">M</td><td>34–36</td><td>27–29</td><td>37–39</td></tr>
+                            <tr><td class="fw-bold">L</td><td>36–39</td><td>29–32</td><td>39–42</td></tr>
+                            <tr><td class="fw-bold">XL</td><td>39–42</td><td>32–35</td><td>42–45</td></tr>
+                            <tr><td class="fw-bold">XXL</td><td>42–45</td><td>35–38</td><td>45–48</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Image Zoom Lightbox Modal -->
+<div class="modal fade" id="imageLightboxModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 bg-transparent">
+            <div class="position-relative text-center">
+                <button type="button" class="btn btn-light rounded-circle border position-absolute top-0 end-0 m-2 fw-bold" data-bs-dismiss="modal" style="z-index: 10; width: 36px; height: 36px; border-color: var(--border-strong) !important; color: var(--wine-dark);">✕</button>
+                <img id="lightboxImage" src="" alt="Zoom preview" class="img-fluid bg-white border p-2" style="max-height: 85vh; border-radius: 16px; border-color: var(--border-strong) !important;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const HAS_VARIANTS = {% if has_variants %}true{% else %}false{% endif %};
+    const VARIANTS = {{ variants_json|safe }};
+    const IS_UPCOMING_DROP = {% if is_upcoming_drop %}true{% else %}false{% endif %};
+
+    function switchMainImage(thumbBtn) {
+        const mainImg = document.getElementById('mainProductImage');
+        if (!mainImg) return;
+        mainImg.src = thumbBtn.dataset.url;
+        document.querySelectorAll('.gallery-thumb').forEach(b => {
+            b.classList.remove('border-2');
+            b.style.borderColor = 'var(--border-subtle)';
+        });
+        thumbBtn.classList.add('border-2');
+        thumbBtn.style.borderColor = 'var(--wine)';
+    }
+
+    function openLightbox(src) {
+        if (!src) return;
+        document.getElementById('lightboxImage').src = src;
+        new bootstrap.Modal(document.getElementById('imageLightboxModal')).show();
+    }
+
+    function updateVariantState() {
+        if (!HAS_VARIANTS) return;
+        const size = document.getElementById('selectedSize').value;
+        const color = document.getElementById('selectedColor').value;
+        const statusEl = document.getElementById('stockStatus');
+        const qtyDisplay = document.getElementById('quantityDisplay');
+        const qtyHidden = document.getElementById('quantityHidden');
+        const variantInput = document.getElementById('selectedVariantId');
+        const notifyVariant = document.getElementById('notifyVariantId');
+        const notifyBox = document.getElementById('notifyBox');
+        const addBtn = document.getElementById('addToBagBtn');
+        const addText = document.getElementById('addToBagText');
+        const buyBtn = document.getElementById('buyNowBtn');
+
+        document.querySelectorAll('.size-btn').forEach(btn => {
+            const s = btn.getAttribute('data-size');
+            const matches = VARIANTS.filter(v => v.size === s && (!color || v.color === color));
+            const maxS = matches.reduce((sum, v) => sum + v.stock, 0);
+            btn.style.opacity = maxS > 0 ? '1' : '0.45';
+            btn.style.textDecoration = maxS > 0 ? 'none' : 'line-through';
+        });
+
+        const match = VARIANTS.find(v => v.size === size && (!color || v.color === color));
+        if (match) {
+            variantInput.value = match.id;
+            if (notifyVariant) notifyVariant.value = match.id;
+            qtyDisplay.setAttribute('max', Math.max(1, match.stock));
+            if (parseInt(qtyDisplay.value) > match.stock) {
+                const clamped = Math.max(1, match.stock);
+                qtyDisplay.value = clamped;
+                qtyHidden.value = clamped;
+            }
+            if (IS_UPCOMING_DROP) {
+                statusEl.textContent = 'UPCOMING DROP';
+                statusEl.style.color = '#111';
+                addBtn.disabled = true;
+                buyBtn.disabled = true;
+                addText.textContent = 'DROPPING SOON';
+                if (notifyBox) notifyBox.style.display = 'none';
+            } else if (match.stock <= 0) {
+                statusEl.textContent = `SOLD OUT (${match.size})`;
+                statusEl.style.color = '#dc3545';
+                addBtn.disabled = true;
+                buyBtn.disabled = true;
+                addText.textContent = 'SOLD OUT';
+                if (notifyBox) notifyBox.style.display = 'block';
+            } else if (match.stock <= 5) {
+                statusEl.textContent = `ONLY ${match.stock} LEFT IN ${match.size}!`;
+                statusEl.style.color = '#d97706';
+                addBtn.disabled = false;
+                buyBtn.disabled = false;
+                addText.textContent = 'ADD TO BAG';
+                if (notifyBox) notifyBox.style.display = 'none';
+            } else {
+                statusEl.textContent = `IN STOCK (${match.stock})`;
+                statusEl.style.color = '#6b8e23';
+                addBtn.disabled = false;
+                buyBtn.disabled = false;
+                addText.textContent = 'ADD TO BAG';
+                if (notifyBox) notifyBox.style.display = 'none';
+            }
+        }
+    }
+
+    function selectColor(btn) {
+        document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        const color = btn.getAttribute('data-color');
+        document.getElementById('selectedColor').value = color;
+
+        // Auto-switch gallery image if a thumbnail matches this color
+        const matchingThumb = Array.from(document.querySelectorAll('.gallery-thumb')).find(
+            t => (t.dataset.color || '').toLowerCase() === color.toLowerCase()
+        );
+        if (matchingThumb) switchMainImage(matchingThumb);
+
+        updateVariantState();
+    }
+
+    function selectSize(btn) {
+        document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        document.getElementById('selectedSize').value = btn.getAttribute('data-size');
+        const errEl = document.getElementById('sizeError');
+        if (errEl) errEl.style.display = 'none';
+        updateVariantState();
+    }
+
+    function changeQty(delta) {
+        const display = document.getElementById('quantityDisplay');
+        const hidden = document.getElementById('quantityHidden');
+        let current = parseInt(display.value) || 1;
+        let next = current + delta;
+        const max = parseInt(display.getAttribute('max')) || 1;
+        if (next >= 1 && next <= max) {
+            display.value = next;
+            hidden.value = next;
+        }
+    }
+
+    function validateSize() {
+        const size = document.getElementById('selectedSize').value;
+        if (!size) {
+            const errEl = document.getElementById('sizeError');
+            if (errEl) errEl.style.display = 'block';
+            showToast('Please select a size first', 'bi-exclamation-triangle-fill', 'error');
+            return false;
+        }
+        return true;
+    }
+
+    async function buyNow(formElement) {
+        const success = await handleAddToBag(formElement, 'Redirecting to checkout...');
+        if (success) {
+            setTimeout(() => {
+                window.location.href = "{% url 'place_order' %}";
+            }, 600);
+        }
+    }
+
+    async function submitBackInStock(formEl) {
+        try {
+            const res = await fetch(formEl.action, {
+                method: 'POST',
+                body: new FormData(formEl),
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            });
+            const data = await res.json();
+            if (res.ok && data.status === 'success') {
+                showToast(data.message, 'bi-bell-fill');
+            } else {
+                showToast(data.message || 'Could not subscribe', 'bi-exclamation-triangle-fill', 'error');
+            }
+        } catch (err) {
+            showToast('Something went wrong', 'bi-exclamation-triangle-fill', 'error');
+        }
+    }
+
+    function initDropCountdown() {
+        const el = document.getElementById('dropCountdown');
+        if (!el) return;
+        const target = new Date(el.dataset.drop).getTime();
+        function tick() {
+            const diff = target - Date.now();
+            if (diff <= 0) {
+                el.textContent = 'LIVE NOW!';
+                setTimeout(() => location.reload(), 1200);
+                return;
+            }
+            const d = Math.floor(diff / 86400000);
+            const h = Math.floor((diff % 86400000) / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            const s = Math.floor((diff % 60000) / 1000);
+            const pad = n => String(n).padStart(2, '0');
+            el.textContent = d > 0 ? `${d}d ${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(h)}:${pad(m)}:${pad(s)}`;
+        }
+        tick();
+        setInterval(tick, 1000);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        updateBagCount({{ cart_count }});
+        initDropCountdown();
+        if (HAS_VARIANTS) {
+            const firstColor = document.querySelector('.color-btn');
+            if (firstColor) selectColor(firstColor);
+            updateVariantState();
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Visual Search | StyleNest{% endblock %}
+
+{% block content %}
+<div class="container py-5 mb-5">
+    <!-- Hero Intro -->
+    <div class="p-4 p-md-5 mb-5 text-white text-center" style="background: linear-gradient(135deg, var(--wine-dark) 0%, var(--wine) 60%, var(--wine-soft) 100%); border-radius: 18px; box-shadow: var(--shadow-hover);">
+        <p class="text-uppercase mb-2" style="font-size: 0.7rem; letter-spacing: 0.24em; color: var(--blush);">Shop This Photo</p>
+        <h1 class="display-5 text-white mb-2" style="font-family: 'Playfair Display', serif;">Visual <em>Search</em></h1>
+        <p class="mx-auto mb-0" style="max-width: 560px; color: var(--blush-soft); font-size: 0.95rem;">
+            Upload any dress, bag, or outfit screenshot — we’ll read its style and color palette to find the closest matches in StyleNest.
+        </p>
+    </div>
+
+    {% if error %}
+    <div class="alert border fw-medium small mb-4" style="border-radius: 10px; background: #FDECEC; border-color: #E4B4B4 !important; color: var(--wine-dark);">
+        <i class="bi bi-exclamation-triangle-fill me-2" style="color: var(--wine);"></i> {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- Upload Dropzone -->
+    <div class="sn-card p-4 p-md-5 mb-5">
+        <form method="POST" enctype="multipart/form-data" id="visualSearchForm">
+            {% csrf_token %}
+            <label for="visualPhotoInput" id="dropzone" class="d-flex flex-column align-items-center justify-content-center p-5 text-center w-100"
+                   style="border: 2px dashed var(--border-strong); border-radius: 14px; background: var(--blush-soft); cursor: pointer; transition: all 0.2s ease;">
+                <img id="uploadPreview" src="{% if preview_data_url %}{{ preview_data_url }}{% endif %}" alt="Preview"
+                     style="{% if not preview_data_url %}display: none;{% endif %} max-height: 220px; border-radius: 12px; margin-bottom: 1rem; box-shadow: var(--shadow-soft);">
+                <i class="bi bi-camera" id="uploadIcon" style="{% if preview_data_url %}display: none;{% endif %} font-size: 3rem; color: var(--wine);"></i>
+                <div class="fw-semibold mt-2" style="color: var(--wine-dark);" id="uploadPrompt">
+                    {% if preview_data_url %}Click to upload a different photo{% else %}Click or drag &amp; drop an outfit photo{% endif %}
+                </div>
+                <div class="small mt-1" style="color: var(--text-muted);">JPG, PNG, or WEBP (max 8 MB)</div>
+                <input type="file" id="visualPhotoInput" name="photo" accept="image/*" class="d-none" required>
+            </label>
+
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-trendy px-5 py-3" id="searchBtn">
+                    <i class="bi bi-stars me-1"></i> Find Matching Styles
+                </button>
+            </div>
+        </form>
+    </div>
+
+    {% if searched and result %}
+    <div class="sn-card p-4 mb-4" style="background: var(--blush-soft);">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge rounded-pill" style="background: var(--wine); color: #fff; font-size: 0.65rem; letter-spacing: 0.08em;">
+                        {% if result.mode == 'gemini' %}GEMINI VISION AI{% else %}COLOR &amp; STYLE MATCH{% endif %}
+                    </span>
+                    <span class="d-inline-flex align-items-center gap-1 small fw-medium" style="color: var(--wine-dark);">
+                        <span style="width: 14px; height: 14px; border-radius: 50%; background: {{ result.dominant_hex }}; border: 1px solid rgba(0,0,0,0.2); display: inline-block;"></span>
+                        {{ result.dominant_color }}
+                    </span>
+                </div>
+                <p class="mb-0 fw-medium" style="color: var(--primary-dark);">{{ result.summary|safe }}</p>
+            </div>
+            <div class="d-flex flex-wrap gap-1">
+                {% for tag in result.tags %}
+                <span class="badge rounded-pill bg-white border fw-medium" style="color: var(--wine-dark); border-color: var(--border-strong) !important;">{{ tag }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for item in result.matches %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <div class="card h-100 product-card">
+                <div class="product-img-wrap">
+                    <span class="position-absolute top-0 start-0 m-3 sn-badge-sale" style="z-index: 5;">
+                        {{ item.match_pct }}% Match
+                    </span>
+                    <a href="{% url 'product_detail' item.product.pk %}" class="d-block w-100 h-100">
+                        {% if item.product.image %}
+                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                        {% else %}
+                        <div class="w-100 h-100 d-flex align-items-center justify-content-center" style="font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--wine);">SN</div>
+                        {% endif %}
+                    </a>
+                </div>
+                <div class="card-body text-center p-3">
+                    <div class="text-uppercase small mb-1" style="font-size: 0.65rem; letter-spacing: 0.12em; color: var(--text-muted);">{{ item.product.category.name }}</div>
+                    <a href="{% url 'product_detail' item.product.pk %}" class="text-decoration-none">
+                        <h6 class="fw-medium text-truncate mb-1" style="color: var(--primary-dark);">{{ item.product.name }}</h6>
+                    </a>
+                    <div class="fw-semibold" style="color: var(--wine);">₹{{ item.product.effective_price|floatformat:0 }}</div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-4 small" style="color: var(--text-muted);">No matching in-stock items found yet.</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+const input = document.getElementById('visualPhotoInput');
+const preview = document.getElementById('uploadPreview');
+const icon = document.getElementById('uploadIcon');
+const promptEl = document.getElementById('uploadPrompt');
+const dropzone = document.getElementById('dropzone');
+const form = document.getElementById('visualSearchForm');
+const searchBtn = document.getElementById('searchBtn');
+
+function showPreview(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+        icon.style.display = 'none';
+        promptEl.textContent = file.name;
+    };
+    reader.readAsDataURL(file);
+}
+
+input.addEventListener('change', () => showPreview(input.files[0]));
+
+['dragover', 'dragenter'].forEach(evt => {
+    dropzone.addEventListener(evt, e => {
+        e.preventDefault();
+        dropzone.style.borderColor = 'var(--wine)';
+    });
+});
+['dragleave', 'drop'].forEach(evt => {
+    dropzone.addEventListener(evt, e => {
+        e.preventDefault();
+        dropzone.style.borderColor = 'var(--border-strong)';
+    });
+});
+dropzone.addEventListener('drop', e => {
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        input.files = e.dataTransfer.files;
+        showPreview(e.dataTransfer.files[0]);
+    }
+});
+form.addEventListener('submit', () => {
+    searchBtn.disabled = true;
+    searchBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Analyzing Photo...';
+});
+</script>
+{% endblock %}

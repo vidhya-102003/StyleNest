@@ -1,0 +1,533 @@
+{% extends 'store/base.html' %}
+{% load static %}
+{% block title %}Log In | StyleNest{% endblock %}
+
+{% block content %}
+<div class="sn-login-scene">
+    <!-- Minimal Editorial Top Bar -->
+    <header class="sn-login-topbar">
+        <div class="sn-login-brand">
+            <img src="{% static 'stylenest-mark.png' %}" alt="StyleNest" class="sn-login-brand-mark">
+            <div>
+                <div class="sn-login-brand-name">STYLENEST</div>
+                <div class="sn-login-brand-sub">CURATED WOMEN'S BOUTIQUE</div>
+            </div>
+        </div>
+        <div class="sn-login-tagline d-none d-sm-flex">
+            <span>Craft Your Signature Style</span>
+            <span class="sn-login-tagline-line"></span>
+        </div>
+    </header>
+
+    <!-- Centered Frosted Glass Login Card -->
+    <main class="sn-login-main">
+        <div class="sn-glass-card sn-reveal">
+            <div class="text-center mb-3">
+                <img src="{% static 'stylenest-mark.png' %}" alt="StyleNest Emblem" class="sn-card-emblem mb-1">
+                <h1 class="sn-card-title mb-1">Welcome</h1>
+                <p class="sn-card-subtitle mb-0">Log in to continue your style journey</p>
+            </div>
+
+            {% if form.errors %}
+            <div class="sn-login-alert mb-2" role="alert">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                <span>Invalid username/email or password. Please try again.</span>
+            </div>
+            {% endif %}
+
+            <form method="POST" id="snLoginForm" class="sn-login-form" novalidate>
+                {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                <!-- Username or Email -->
+                <div class="sn-field-wrap mb-2">
+                    <span class="sn-field-icon"><i class="bi bi-envelope"></i></span>
+                    <input
+                        type="text"
+                        name="username"
+                        class="sn-field-input"
+                        value="{{ request.POST.username|default:'' }}"
+                        required
+                        autocomplete="username"
+                        placeholder="Username or Email"
+                        aria-label="Username or Email">
+                </div>
+
+                <!-- Password with Show/Hide Toggle -->
+                <div class="sn-field-wrap mb-2">
+                    <span class="sn-field-icon"><i class="bi bi-lock"></i></span>
+                    <input
+                        type="password"
+                        name="password"
+                        id="snLoginPassword"
+                        class="sn-field-input pe-5"
+                        required
+                        autocomplete="current-password"
+                        placeholder="Password"
+                        aria-label="Password">
+                    <button
+                        type="button"
+                        id="snTogglePassword"
+                        class="sn-eye-btn"
+                        aria-label="Show password"
+                        title="Show / Hide password">
+                        <i class="bi bi-eye" id="snTogglePasswordIcon"></i>
+                    </button>
+                </div>
+
+                <!-- Remember Me & Forgot Password -->
+                <div class="d-flex justify-content-between align-items-center mb-3 px-1 mt-1">
+                    <label class="sn-remember-label">
+                        <input type="checkbox" name="remember_me" class="sn-remember-check" {% if request.POST.remember_me or request.method == 'GET' %}checked{% endif %}>
+                        <span>Remember Me</span>
+                    </label>
+                    <a href="{% url 'password_reset' %}" class="sn-forgot-link">Forgot Password?</a>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" id="snLoginSubmit" class="sn-login-submit">
+                    <span class="sn-btn-default">
+                        <span>Log In</span>
+                        <i class="bi bi-arrow-right ms-2"></i>
+                    </span>
+                    <span class="sn-btn-loading d-none">
+                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                        <span>Signing In...</span>
+                    </span>
+                </button>
+            </form>
+
+            <!-- Sign Up Link -->
+            <p class="sn-signup-prompt text-center mb-0 mt-4 pt-3 border-top" style="border-color: rgba(122, 99, 104, 0.16) !important;">
+                Don't have an account?
+                <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="sn-signup-link">Sign Up</a>
+            </p>
+        </div>
+    </main>
+</div>
+
+<style>
+    .sn-concierge-root,
+    .announcement-bar,
+    nav.trendy-nav,
+    footer.footer-trendy {
+        display: none !important;
+    }
+
+    html,
+    body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: #F4EAE4 !important;
+        overflow: hidden;
+    }
+
+    main.flex-grow-1 {
+        height: 100%;
+    }
+
+    .sn-login-scene {
+        position: relative;
+        height: 100dvh;
+        height: 100vh;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background:
+            radial-gradient(circle at 50% 45%, rgba(255, 250, 246, 0.22) 0%, rgba(242, 224, 214, 0.14) 55%, rgba(62, 15, 28, 0.14) 100%),
+            url("{% static 'login-bg.jpg' %}") center center / cover no-repeat;
+        padding: 16px 24px;
+    }
+
+    .sn-login-topbar {
+        position: absolute;
+        top: 18px;
+        left: 28px;
+        right: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        max-width: 1320px;
+        margin: 0 auto;
+        z-index: 3;
+        pointer-events: none;
+    }
+
+    .sn-login-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #3E0F1C;
+        user-select: none;
+    }
+
+    .sn-login-brand-mark {
+        height: 36px;
+        width: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 2px 6px rgba(62, 15, 28, 0.12));
+    }
+
+    .sn-login-brand-name {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        line-height: 1.1;
+        color: #3E0F1C;
+    }
+
+    .sn-login-brand-sub {
+        font-size: 0.54rem;
+        letter-spacing: 0.2em;
+        color: #6B4C53;
+        font-weight: 600;
+        margin-top: 2px;
+    }
+
+    .sn-login-tagline {
+        align-items: center;
+        gap: 12px;
+        font-size: 0.78rem;
+        letter-spacing: 0.04em;
+        color: #4F2D35;
+        font-weight: 500;
+        user-select: none;
+    }
+
+    .sn-login-tagline-line {
+        display: inline-block;
+        width: 36px;
+        height: 1px;
+        background: rgba(62, 15, 28, 0.45);
+    }
+
+    .sn-login-main {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2;
+    }
+
+    .sn-glass-card {
+        width: 100%;
+        max-width: 404px;
+        padding: 26px 28px 22px;
+        border-radius: 24px;
+        background: rgba(255, 250, 247, 0.72);
+        backdrop-filter: blur(22px) saturate(135%);
+        -webkit-backdrop-filter: blur(22px) saturate(135%);
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        box-shadow:
+            0 28px 70px rgba(62, 15, 28, 0.16),
+            inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .sn-card-emblem {
+        height: 38px;
+        width: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 3px 8px rgba(92, 26, 43, 0.14));
+    }
+
+    .sn-card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.95rem;
+        font-weight: 600 !important;
+        color: #4A1824;
+        letter-spacing: 0.01em;
+    }
+
+    .sn-card-subtitle {
+        font-size: 0.8rem;
+        color: #6B5257;
+        font-weight: 400;
+    }
+
+    .sn-login-alert {
+        display: flex;
+        align-items: center;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: rgba(92, 26, 43, 0.09);
+        border: 1px solid rgba(92, 26, 43, 0.24);
+        color: #5C1A2B;
+        font-size: 0.78rem;
+        font-weight: 500;
+    }
+
+    .sn-login-notice {
+        display: flex;
+        align-items: center;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.78);
+        border: 1px solid rgba(214, 183, 178, 0.7);
+        color: #4A1824;
+        font-size: 0.76rem;
+        font-weight: 500;
+    }
+
+    .sn-field-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .sn-field-icon {
+        position: absolute;
+        left: 15px;
+        color: #7D6469;
+        font-size: 0.95rem;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+    }
+
+    .sn-field-input {
+        width: 100%;
+        height: 42px;
+        padding: 0 16px 0 42px;
+        border-radius: 12px;
+        border: 1px solid rgba(214, 183, 178, 0.55);
+        background: rgba(255, 255, 255, 0.86);
+        color: #24171A;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .sn-field-input::placeholder {
+        color: #8E787C;
+        font-weight: 400;
+    }
+
+    .sn-field-input:focus {
+        outline: none;
+        background: #FFFFFF;
+        border-color: #8A3A4E;
+        box-shadow: 0 0 0 3px rgba(92, 26, 43, 0.1);
+    }
+
+    .sn-eye-btn {
+        position: absolute;
+        right: 12px;
+        background: none;
+        border: none;
+        padding: 4px;
+        color: #7D6469;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: color 0.18s ease;
+    }
+
+    .sn-eye-btn:hover {
+        color: #5C1A2B;
+    }
+
+    .sn-remember-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 0.78rem;
+        color: #5E464C;
+        cursor: pointer;
+        user-select: none;
+        margin: 0;
+    }
+
+    .sn-remember-check {
+        width: 15px;
+        height: 15px;
+        accent-color: #5C1A2B;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    .sn-forgot-link {
+        font-size: 0.78rem;
+        color: #7A2E3F;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.18s ease;
+    }
+
+    .sn-forgot-link:hover {
+        color: #3E0F1C;
+        text-decoration: underline;
+    }
+
+    .sn-login-submit {
+        width: 100%;
+        height: 44px;
+        border: none;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #8A3A4E 0%, #5C1A2B 100%);
+        color: #FFFFFF;
+        font-size: 0.92rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 12px 26px rgba(92, 26, 43, 0.28);
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .sn-login-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 32px rgba(62, 15, 28, 0.36);
+        filter: brightness(1.05);
+    }
+
+    .sn-login-submit:active {
+        transform: translateY(0);
+    }
+
+    .sn-or-divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #7D6469;
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        font-weight: 500;
+    }
+
+    .sn-or-divider::before,
+    .sn-or-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: rgba(122, 99, 104, 0.22);
+    }
+
+    .sn-social-pill {
+        width: 100%;
+        height: 38px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        background: rgba(255, 255, 255, 0.84);
+        color: #2D1B1F;
+        font-size: 0.74rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 0 10px;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 4px 12px rgba(62, 15, 28, 0.05);
+        transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .sn-social-pill:hover {
+        background: #FFFFFF;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 18px rgba(62, 15, 28, 0.1);
+    }
+
+    .sn-signup-prompt {
+        font-size: 0.8rem;
+        color: #6B5257;
+    }
+
+    .sn-signup-link {
+        color: #7A2E3F;
+        font-weight: 600;
+        text-decoration: none;
+        margin-left: 4px;
+    }
+
+    .sn-signup-link:hover {
+        color: #3E0F1C;
+        text-decoration: underline;
+    }
+
+    @keyframes snReveal {
+        from {
+            opacity: 0;
+            transform: translateY(12px) scale(0.985);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .sn-reveal {
+        animation: snReveal 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    @media (max-width: 576px) {
+        .sn-login-scene {
+            padding: 14px;
+        }
+        .sn-login-topbar {
+            top: 12px;
+            left: 16px;
+            right: 16px;
+        }
+        .sn-glass-card {
+            padding: 22px 18px 18px;
+            border-radius: 20px;
+        }
+        .sn-card-title {
+            font-size: 1.75rem;
+        }
+        .sn-social-pill {
+            font-size: 0.7rem;
+        }
+    }
+
+    @media (max-height: 540px) {
+        html,
+        body {
+            overflow-y: auto;
+        }
+        .sn-login-scene {
+            height: auto;
+            min-height: 100vh;
+            overflow-y: auto;
+            padding-top: 68px;
+            padding-bottom: 24px;
+        }
+    }
+</style>
+
+<script>
+    (function () {
+        const form = document.getElementById('snLoginForm');
+        const toggleBtn = document.getElementById('snTogglePassword');
+        const pwdInput = document.getElementById('snLoginPassword');
+        const toggleIcon = document.getElementById('snTogglePasswordIcon');
+        const submitBtn = document.getElementById('snLoginSubmit');
+        if (toggleBtn && pwdInput && toggleIcon) {
+            toggleBtn.addEventListener('click', function () {
+                const show = pwdInput.type === 'password';
+                pwdInput.type = show ? 'text' : 'password';
+                toggleIcon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+                toggleBtn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+            });
+        }
+        if (form && submitBtn) {
+            form.addEventListener('submit', function () {
+                if (!form.checkValidity()) return;
+                submitBtn.disabled = true;
+                const def = submitBtn.querySelector('.sn-btn-default');
+                const load = submitBtn.querySelector('.sn-btn-loading');
+                if (def) def.classList.add('d-none');
+                if (load) load.classList.remove('d-none');
+            });
+        }
+    })();
+</script>
+{% endblock %}

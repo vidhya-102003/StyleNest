@@ -1,0 +1,867 @@
+{% extends 'store/base.html' %}
+{% load static %}
+{% block title %}Create Account | StyleNest{% endblock %}
+
+{% block content %}
+<div class="sn-login-scene">
+    <!-- Minimal Editorial Top Bar (non-clickable branding on auth screen) -->
+    <header class="sn-login-topbar">
+        <div class="sn-login-brand">
+            <img src="{% static 'stylenest-mark.png' %}" alt="StyleNest" class="sn-login-brand-mark">
+            <div>
+                <div class="sn-login-brand-name">STYLENEST</div>
+                <div class="sn-login-brand-sub">CURATED WOMEN'S BOUTIQUE</div>
+            </div>
+        </div>
+        <div class="sn-login-tagline d-none d-sm-flex">
+            <span>Craft Your Signature Style</span>
+            <span class="sn-login-tagline-line"></span>
+        </div>
+    </header>
+
+    <!-- Centered Translucent Boutique Registration Card -->
+    <main class="sn-login-main">
+        <div class="sn-glass-card sn-reveal">
+            <div class="text-center mb-3">
+                <img src="{% static 'stylenest-mark.png' %}" alt="StyleNest Emblem" class="sn-card-emblem mb-1">
+                <h1 class="sn-card-title mb-1">Create Account</h1>
+                <p class="sn-card-subtitle mb-0">Start your curated style journey</p>
+            </div>
+
+            {% if form.non_field_errors %}
+            <div class="sn-login-alert mb-2" role="alert">
+                <i class="bi bi-exclamation-circle me-2 flex-shrink-0"></i>
+                <div>
+                    {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <form method="POST" id="snRegisterForm" class="sn-login-form" novalidate>
+                {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                <!-- Full Name -->
+                <div class="sn-field-group mb-2">
+                    <div class="sn-field-wrap {% if form.first_name.errors %}is-invalid{% endif %}" id="wrapFirstName">
+                        <span class="sn-field-icon"><i class="bi bi-person"></i></span>
+                        <input
+                            type="text"
+                            name="first_name"
+                            id="snRegName"
+                            class="sn-field-input"
+                            value="{{ form.first_name.value|default:'' }}"
+                            required
+                            minlength="2"
+                            autocomplete="name"
+                            placeholder="Full Name"
+                            aria-label="Full Name"
+                            aria-describedby="errFirstName">
+                    </div>
+                    <div class="sn-inline-error" id="errFirstName" aria-live="polite">
+                        {% if form.first_name.errors %}{{ form.first_name.errors.0 }}{% endif %}
+                    </div>
+                </div>
+
+                <!-- Email Address -->
+                <div class="sn-field-group mb-2">
+                    <div class="sn-field-wrap {% if form.email.errors %}is-invalid{% endif %}" id="wrapEmail">
+                        <span class="sn-field-icon"><i class="bi bi-envelope"></i></span>
+                        <input
+                            type="email"
+                            name="email"
+                            id="snRegEmail"
+                            class="sn-field-input"
+                            value="{{ form.email.value|default:'' }}"
+                            required
+                            autocomplete="email"
+                            placeholder="Email Address"
+                            aria-label="Email Address"
+                            aria-describedby="errEmail">
+                    </div>
+                    <div class="sn-inline-error" id="errEmail" aria-live="polite">
+                        {% if form.email.errors %}{{ form.email.errors.0 }}{% endif %}
+                    </div>
+                </div>
+
+                <!-- Password + Live Strength Meter -->
+                <div class="sn-field-group mb-2">
+                    <div class="sn-field-wrap {% if form.password.errors %}is-invalid{% endif %}" id="wrapPassword">
+                        <span class="sn-field-icon"><i class="bi bi-lock"></i></span>
+                        <input
+                            type="password"
+                            name="password"
+                            id="snRegPassword"
+                            class="sn-field-input sn-field-pwd"
+                            required
+                            minlength="8"
+                            autocomplete="new-password"
+                            placeholder="Password"
+                            aria-label="Password"
+                            aria-describedby="snPwdStrengthLabel errPassword">
+                        <button
+                            type="button"
+                            class="sn-eye-btn sn-toggle-pwd"
+                            data-target="snRegPassword"
+                            aria-label="Show password"
+                            title="Show / Hide password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    <!-- Password Strength Indicator -->
+                    <div class="sn-strength-row mt-1" id="snStrengthWrap">
+                        <div class="sn-strength-bars" aria-hidden="true">
+                            <span class="sn-strength-seg" data-seg="1"></span>
+                            <span class="sn-strength-seg" data-seg="2"></span>
+                            <span class="sn-strength-seg" data-seg="3"></span>
+                            <span class="sn-strength-seg" data-seg="4"></span>
+                        </div>
+                        <span class="sn-strength-label" id="snPwdStrengthLabel">Min. 8 chars with letters &amp; numbers</span>
+                    </div>
+                    <div class="sn-inline-error" id="errPassword" aria-live="polite">
+                        {% if form.password.errors %}{{ form.password.errors.0 }}{% endif %}
+                    </div>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="sn-field-group mb-3">
+                    <div class="sn-field-wrap {% if form.confirm_password.errors %}is-invalid{% endif %}" id="wrapConfirmPassword">
+                        <span class="sn-field-icon"><i class="bi bi-shield-check"></i></span>
+                        <input
+                            type="password"
+                            name="confirm_password"
+                            id="snRegConfirmPassword"
+                            class="sn-field-input sn-field-pwd"
+                            required
+                            autocomplete="new-password"
+                            placeholder="Confirm Password"
+                            aria-label="Confirm Password"
+                            aria-describedby="errConfirmPassword">
+                        <button
+                            type="button"
+                            class="sn-eye-btn sn-toggle-pwd"
+                            data-target="snRegConfirmPassword"
+                            aria-label="Show confirm password"
+                            title="Show / Hide password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    <div class="sn-inline-error" id="errConfirmPassword" aria-live="polite">
+                        {% if form.confirm_password.errors %}{{ form.confirm_password.errors.0 }}{% endif %}
+                    </div>
+                </div>
+
+                <!-- Submit Button with Loading Spinner -->
+                <button type="submit" id="snRegisterSubmit" class="sn-login-submit">
+                    <span class="sn-btn-default">
+                        <span>Create Account</span>
+                        <i class="bi bi-arrow-right ms-2"></i>
+                    </span>
+                    <span class="sn-btn-loading d-none">
+                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                        <span>Creating Account...</span>
+                    </span>
+                </button>
+            </form>
+
+            <!-- Trust & Legal Assurance -->
+            <div class="sn-trust-block text-center mt-3">
+                <p class="sn-legal-text mb-1">
+                    By creating an account, you agree to our
+                    <button type="button" class="sn-legal-link" data-bs-toggle="modal" data-bs-target="#snTermsModal">Terms &amp; Conditions</button>
+                    and
+                    <button type="button" class="sn-legal-link" data-bs-toggle="modal" data-bs-target="#snPrivacyModal">Privacy Policy</button>.
+                </p>
+                <p class="sn-privacy-note mb-2">
+                    <i class="bi bi-shield-lock me-1"></i>Encrypted &amp; private — your details are never shared.
+                </p>
+            </div>
+
+            <!-- Sign In Link -->
+            <p class="sn-signup-prompt text-center mb-0 pt-2 border-top" style="border-color: rgba(122, 99, 104, 0.16) !important;">
+                Already have an account?
+                <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="sn-signup-link">Sign In</a>
+            </p>
+        </div>
+    </main>
+</div>
+
+<!-- Terms & Conditions Modal -->
+<div class="modal fade" id="snTermsModal" tabindex="-1" aria-labelledby="snTermsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content sn-modal-content">
+            <div class="modal-header border-0 pb-1">
+                <h5 class="modal-title sn-modal-title" id="snTermsModalLabel">StyleNest Terms &amp; Conditions</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body sn-modal-body">
+                <p>Welcome to StyleNest. By creating an account, you agree to provide accurate account details and keep your login credentials confidential.</p>
+                <p class="mb-0">Orders, returns, and seasonal offers are governed by our boutique storefront policies. All prices include applicable taxes unless noted at checkout.</p>
+            </div>
+            <div class="modal-footer border-0 pt-1">
+                <button type="button" class="btn btn-trendy btn-sm px-4" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Privacy Policy Modal -->
+<div class="modal fade" id="snPrivacyModal" tabindex="-1" aria-labelledby="snPrivacyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content sn-modal-content">
+            <div class="modal-header border-0 pb-1">
+                <h5 class="modal-title sn-modal-title" id="snPrivacyModalLabel">StyleNest Privacy Policy</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body sn-modal-body">
+                <p>Your privacy matters to us. StyleNest collects only the information needed to manage your account, wishlist, saved addresses, and orders.</p>
+                <p class="mb-0">Passwords are securely hashed using industry-standard encryption, and we never sell or share your personal details with third parties for marketing.</p>
+            </div>
+            <div class="modal-footer border-0 pt-1">
+                <button type="button" class="btn btn-trendy btn-sm px-4" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .sn-concierge-root,
+    .announcement-bar,
+    nav.trendy-nav,
+    footer.footer-trendy {
+        display: none !important;
+    }
+
+    html,
+    body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: #FDF8F6 !important;
+        overflow: hidden;
+    }
+
+    main.flex-grow-1 {
+        height: 100%;
+    }
+
+    .sn-login-scene {
+        position: relative;
+        height: 100dvh;
+        height: 100vh;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background:
+            radial-gradient(circle at 50% 45%, rgba(255, 250, 246, 0.22) 0%, rgba(242, 224, 214, 0.14) 55%, rgba(62, 15, 28, 0.14) 100%),
+            url("{% static 'login-bg.jpg' %}") center center / cover no-repeat;
+        padding: 16px 24px;
+    }
+
+    .sn-login-topbar {
+        position: absolute;
+        top: 18px;
+        left: 28px;
+        right: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        max-width: 1320px;
+        margin: 0 auto;
+        z-index: 3;
+        pointer-events: none;
+    }
+
+    .sn-login-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #3E0F1C;
+        user-select: none;
+    }
+
+    .sn-login-brand-mark {
+        height: 36px;
+        width: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 2px 6px rgba(62, 15, 28, 0.12));
+    }
+
+    .sn-login-brand-name {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        line-height: 1.1;
+        color: #3E0F1C;
+    }
+
+    .sn-login-brand-sub {
+        font-size: 0.54rem;
+        letter-spacing: 0.2em;
+        color: #6B4C53;
+        font-weight: 600;
+        margin-top: 2px;
+    }
+
+    .sn-login-tagline {
+        align-items: center;
+        gap: 12px;
+        font-size: 0.78rem;
+        letter-spacing: 0.04em;
+        color: #4F2D35;
+        font-weight: 500;
+        user-select: none;
+    }
+
+    .sn-login-tagline-line {
+        display: inline-block;
+        width: 36px;
+        height: 1px;
+        background: rgba(62, 15, 28, 0.45);
+    }
+
+    .sn-login-main {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2;
+    }
+
+    .sn-glass-card {
+        width: 100%;
+        max-width: 420px;
+        padding: 24px 28px 20px;
+        border-radius: 24px;
+        background: rgba(255, 250, 247, 0.76);
+        backdrop-filter: blur(22px) saturate(135%);
+        -webkit-backdrop-filter: blur(22px) saturate(135%);
+        border: 1px solid rgba(255, 255, 255, 0.82);
+        box-shadow:
+            0 24px 60px rgba(62, 15, 28, 0.14),
+            inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    }
+
+    .sn-card-emblem {
+        height: 34px;
+        width: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 2px 6px rgba(92, 26, 43, 0.12));
+    }
+
+    .sn-card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.85rem;
+        font-weight: 600 !important;
+        color: #3E0F1C;
+        letter-spacing: 0.01em;
+    }
+
+    .sn-card-subtitle {
+        font-size: 0.8rem;
+        color: #6B5257;
+        font-weight: 400;
+    }
+
+    .sn-login-alert {
+        display: flex;
+        align-items: flex-start;
+        padding: 8px 12px;
+        border-radius: 12px;
+        background: rgba(92, 26, 43, 0.09);
+        border: 1px solid rgba(92, 26, 43, 0.25);
+        color: #5C1A2B;
+        font-size: 0.75rem;
+        line-height: 1.35;
+        font-weight: 500;
+    }
+
+    .sn-field-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .sn-field-icon {
+        position: absolute;
+        left: 14px;
+        color: #7D6469;
+        font-size: 0.92rem;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        transition: color 0.2s ease;
+    }
+
+    .sn-field-wrap:focus-within .sn-field-icon {
+        color: #5C1A2B;
+    }
+
+    .sn-field-input {
+        width: 100%;
+        height: 43px;
+        padding: 0 16px 0 40px;
+        border-radius: 12px;
+        border: 1px solid rgba(214, 183, 178, 0.65);
+        background: rgba(255, 255, 255, 0.88);
+        color: #24171A;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .sn-field-pwd {
+        padding-right: 40px;
+    }
+
+    .sn-field-input::placeholder {
+        color: #846D72;
+        font-weight: 400;
+    }
+
+    .sn-field-input:focus {
+        outline: none;
+        background: #FFFFFF;
+        border-color: #8A3A4E;
+        box-shadow: 0 0 0 3px rgba(92, 26, 43, 0.11);
+    }
+
+    .sn-field-wrap.is-invalid .sn-field-input {
+        border-color: #A62639;
+        background: rgba(255, 245, 246, 0.95);
+        box-shadow: 0 0 0 2px rgba(166, 38, 57, 0.1);
+    }
+
+    .sn-field-wrap.is-invalid .sn-field-icon {
+        color: #A62639;
+    }
+
+    .sn-field-wrap.is-valid .sn-field-input {
+        border-color: #5B8C6B;
+    }
+
+    .sn-eye-btn {
+        position: absolute;
+        right: 10px;
+        min-width: 30px;
+        min-height: 30px;
+        background: none;
+        border: none;
+        padding: 4px;
+        color: #7D6469;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .sn-eye-btn:hover {
+        color: #5C1A2B;
+        background: rgba(92, 26, 43, 0.06);
+    }
+
+    .sn-inline-error {
+        font-size: 0.7rem;
+        color: #9E1F32;
+        font-weight: 500;
+        line-height: 1.25;
+        padding-left: 4px;
+        margin-top: 2px;
+        min-height: 0;
+    }
+
+    .sn-inline-error.is-ok {
+        color: #2E6F40;
+    }
+
+    /* Password Strength Meter */
+    .sn-strength-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 0 2px;
+    }
+
+    .sn-strength-bars {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+        width: 96px;
+        flex-shrink: 0;
+    }
+
+    .sn-strength-seg {
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(122, 99, 104, 0.22);
+        transition: background-color 0.25s ease;
+    }
+
+    .sn-strength-seg.lvl-1 { background: #C94A5A; }
+    .sn-strength-seg.lvl-2 { background: #D88C4A; }
+    .sn-strength-seg.lvl-3 { background: #8A6D3B; }
+    .sn-strength-seg.lvl-4 { background: #3E7B52; }
+
+    .sn-strength-label {
+        font-size: 0.68rem;
+        color: #6B5257;
+        text-align: right;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .sn-login-submit {
+        width: 100%;
+        height: 45px;
+        border: none;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #8A3A4E 0%, #5C1A2B 100%);
+        color: #FFFFFF;
+        font-size: 0.92rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 24px rgba(92, 26, 43, 0.24);
+        cursor: pointer;
+        transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease, opacity 0.2s ease;
+    }
+
+    .sn-login-submit:hover:not(:disabled) {
+        transform: translateY(-1.5px) scale(1.01);
+        background: linear-gradient(135deg, #984258 0%, #4E1322 100%);
+        box-shadow: 0 14px 28px rgba(62, 15, 28, 0.32);
+    }
+
+    .sn-login-submit:active:not(:disabled) {
+        transform: translateY(0) scale(0.995);
+    }
+
+    .sn-login-submit:disabled {
+        opacity: 0.78;
+        cursor: not-allowed;
+    }
+
+    .sn-trust-block {
+        padding: 0 4px;
+    }
+
+    .sn-legal-text {
+        font-size: 0.71rem;
+        line-height: 1.4;
+        color: #6B5257;
+    }
+
+    .sn-legal-link {
+        background: none;
+        border: none;
+        padding: 0;
+        color: #5C1A2B;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        cursor: pointer;
+        font-size: inherit;
+    }
+
+    .sn-legal-link:hover {
+        color: #3E0F1C;
+    }
+
+    .sn-privacy-note {
+        font-size: 0.69rem;
+        color: #7A6368;
+    }
+
+    .sn-signup-prompt {
+        font-size: 0.8rem;
+        color: #6B5257;
+    }
+
+    .sn-signup-link {
+        color: #5C1A2B;
+        font-weight: 600;
+        text-decoration: none;
+        margin-left: 4px;
+    }
+
+    .sn-signup-link:hover {
+        color: #3E0F1C;
+        text-decoration: underline;
+    }
+
+    .sn-modal-content {
+        border-radius: 18px;
+        border: 1px solid var(--border-subtle);
+        background: #FDF8F6;
+        color: #24171A;
+        box-shadow: 0 24px 60px rgba(62, 15, 28, 0.2);
+    }
+
+    .sn-modal-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: #3E0F1C;
+        font-weight: 600;
+    }
+
+    .sn-modal-body {
+        font-size: 0.88rem;
+        line-height: 1.6;
+        color: #4E393E;
+    }
+
+    @keyframes snReveal {
+        from {
+            opacity: 0;
+            transform: translateY(10px) scale(0.99);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .sn-reveal {
+        animation: snReveal 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    /* Tablet spacing */
+    @media (max-width: 991.98px) {
+        .sn-glass-card {
+            max-width: 400px;
+            padding: 22px 24px 18px;
+        }
+    }
+
+    /* Mobile: clean cream background, compact full-width touch-friendly form */
+    @media (max-width: 576px) {
+        html,
+        body {
+            overflow-y: auto;
+            overflow-x: hidden;
+            background: #FDF8F6 !important;
+        }
+        .sn-login-scene {
+            height: auto;
+            min-height: 100dvh;
+            padding: 72px 16px 24px;
+            background: linear-gradient(180deg, #FDF8F6 0%, #FAF0EE 100%);
+            overflow-x: hidden;
+        }
+        .sn-login-topbar {
+            top: 14px;
+            left: 16px;
+            right: 16px;
+        }
+        .sn-glass-card {
+            max-width: 100%;
+            padding: 22px 18px 18px;
+            border-radius: 20px;
+            background: #FFFFFF;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            border: 1px solid #E8D4D1;
+            box-shadow: 0 10px 30px rgba(92, 26, 43, 0.07);
+        }
+        .sn-card-title {
+            font-size: 1.65rem;
+        }
+        .sn-field-input {
+            height: 46px;
+            font-size: 0.9rem;
+        }
+        .sn-login-submit {
+            height: 48px;
+        }
+    }
+
+    @media (max-height: 580px) and (min-width: 577px) {
+        html,
+        body {
+            overflow-y: auto;
+        }
+        .sn-login-scene {
+            height: auto;
+            min-height: 100vh;
+            overflow-y: auto;
+            padding-top: 68px;
+            padding-bottom: 24px;
+        }
+    }
+</style>
+
+<script>
+    (function () {
+        const form = document.getElementById('snRegisterForm');
+        const nameInput = document.getElementById('snRegName');
+        const emailInput = document.getElementById('snRegEmail');
+        const pwdInput = document.getElementById('snRegPassword');
+        const confirmInput = document.getElementById('snRegConfirmPassword');
+        const submitBtn = document.getElementById('snRegisterSubmit');
+        const strengthLabel = document.getElementById('snPwdStrengthLabel');
+        const strengthSegs = document.querySelectorAll('.sn-strength-seg');
+
+        // Show / Hide password toggles
+        document.querySelectorAll('.sn-toggle-pwd').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const input = document.getElementById(btn.getAttribute('data-target'));
+                const icon = btn.querySelector('i');
+                if (!input || !icon) return;
+                const show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+                btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+            });
+        });
+
+        function setFieldState(wrapId, errId, message, isValid) {
+            const wrap = document.getElementById(wrapId);
+            const err = document.getElementById(errId);
+            if (!wrap || !err) return;
+            wrap.classList.toggle('is-invalid', Boolean(message));
+            wrap.classList.toggle('is-valid', Boolean(isValid && !message));
+            err.classList.toggle('is-ok', Boolean(isValid && !message));
+            err.textContent = message || (isValid === true && errId === 'errConfirmPassword' ? 'Passwords match' : '');
+        }
+
+        function evaluateStrength(val) {
+            if (!val) return { level: 0, text: 'Min. 8 chars with letters & numbers', color: '#6B5257' };
+            let score = 0;
+            if (val.length >= 8) score++;
+            if (/[a-z]/.test(val) && /[A-Z]/.test(val)) score++;
+            if (/\d/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val) || val.length >= 12) score++;
+            if (val.length < 6) score = 1;
+            const levels = {
+                1: { text: 'Weak — use 8+ chars & numbers', color: '#A62639' },
+                2: { text: 'Fair — add uppercase or symbol', color: '#B26524' },
+                3: { text: 'Good password', color: '#6E5624' },
+                4: { text: 'Strong password', color: '#2E6F40' },
+            };
+            return { level: score, text: levels[score].text, color: levels[score].color };
+        }
+
+        function updateStrength() {
+            const info = evaluateStrength(pwdInput.value);
+            strengthSegs.forEach(function (seg) {
+                const idx = parseInt(seg.getAttribute('data-seg'), 10);
+                seg.className = 'sn-strength-seg' + (idx <= info.level ? ' lvl-' + info.level : '');
+            });
+            if (strengthLabel) {
+                strengthLabel.textContent = info.text;
+                strengthLabel.style.color = info.color;
+            }
+        }
+
+        function validateName(showRequired) {
+            const val = (nameInput.value || '').trim();
+            if (!val) {
+                if (showRequired) setFieldState('wrapFirstName', 'errFirstName', 'Please enter your full name.', false);
+                return false;
+            }
+            if (val.length < 2) {
+                setFieldState('wrapFirstName', 'errFirstName', 'Name must be at least 2 characters.', false);
+                return false;
+            }
+            setFieldState('wrapFirstName', 'errFirstName', '', true);
+            return true;
+        }
+
+        function validateEmail(showRequired) {
+            const val = (emailInput.value || '').trim();
+            if (!val) {
+                if (showRequired) setFieldState('wrapEmail', 'errEmail', 'Please enter your email address.', false);
+                return false;
+            }
+            const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+            if (!ok) {
+                setFieldState('wrapEmail', 'errEmail', 'Please enter a valid email address.', false);
+                return false;
+            }
+            setFieldState('wrapEmail', 'errEmail', '', true);
+            return true;
+        }
+
+        function validatePassword(showRequired) {
+            const val = pwdInput.value || '';
+            if (!val) {
+                if (showRequired) setFieldState('wrapPassword', 'errPassword', 'Please enter a password.', false);
+                return false;
+            }
+            if (val.length < 8) {
+                setFieldState('wrapPassword', 'errPassword', 'Password must be at least 8 characters.', false);
+                return false;
+            }
+            if (/^\d+$/.test(val)) {
+                setFieldState('wrapPassword', 'errPassword', 'Password cannot be entirely numeric.', false);
+                return false;
+            }
+            setFieldState('wrapPassword', 'errPassword', '', true);
+            return true;
+        }
+
+        function validateConfirm(showRequired) {
+            const pwd = pwdInput.value || '';
+            const conf = confirmInput.value || '';
+            if (!conf) {
+                if (showRequired) setFieldState('wrapConfirmPassword', 'errConfirmPassword', 'Please confirm your password.', false);
+                else setFieldState('wrapConfirmPassword', 'errConfirmPassword', '', false);
+                return false;
+            }
+            if (pwd !== conf) {
+                setFieldState('wrapConfirmPassword', 'errConfirmPassword', 'Passwords do not match.', false);
+                return false;
+            }
+            setFieldState('wrapConfirmPassword', 'errConfirmPassword', '', true);
+            return true;
+        }
+
+        if (nameInput) nameInput.addEventListener('blur', function () { validateName(false); });
+        if (emailInput) emailInput.addEventListener('blur', function () { validateEmail(false); });
+        if (pwdInput) {
+            pwdInput.addEventListener('input', function () {
+                updateStrength();
+                if (pwdInput.value.length >= 8) validatePassword(false);
+                if (confirmInput.value) validateConfirm(false);
+            });
+            pwdInput.addEventListener('blur', function () { validatePassword(false); });
+        }
+        if (confirmInput) {
+            confirmInput.addEventListener('input', function () { validateConfirm(false); });
+            confirmInput.addEventListener('blur', function () { validateConfirm(false); });
+        }
+
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                const okName = validateName(true);
+                const okEmail = validateEmail(true);
+                const okPwd = validatePassword(true);
+                const okConf = validateConfirm(true);
+                if (!okName || !okEmail || !okPwd || !okConf) {
+                    e.preventDefault();
+                    const firstBad = form.querySelector('.is-invalid input');
+                    if (firstBad) firstBad.focus();
+                    return;
+                }
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    const def = submitBtn.querySelector('.sn-btn-default');
+                    const load = submitBtn.querySelector('.sn-btn-loading');
+                    if (def) def.classList.add('d-none');
+                    if (load) load.classList.remove('d-none');
+                }
+            });
+        }
+    })();
+</script>
+{% endblock %}

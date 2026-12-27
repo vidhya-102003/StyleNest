@@ -1,0 +1,611 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Admin Studio | StyleNest{% endblock %}
+
+{% block content %}
+<style>
+  /* Dedicated SaaS Admin Hub shell matching Figma design */
+  .announcement-bar, nav.trendy-nav, footer.footer-trendy, .sn-concierge-root {
+    display: none !important;
+  }
+  body {
+    background: var(--bg-light) !important;
+  }
+  .sn-hub-shell {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+  }
+  .sn-hub-sidebar {
+    width: 252px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #3E0F1C 0%, #5C1A2B 100%);
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .sn-hub-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    color: var(--blush);
+    font-size: 13.5px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+  .sn-hub-nav-link:hover {
+    background: rgba(242, 213, 209, 0.14);
+    color: #fff;
+  }
+  .sn-hub-nav-link.active {
+    background: var(--blush);
+    color: var(--wine-dark);
+    font-weight: 600;
+  }
+  .sn-hub-quick {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(242, 213, 209, 0.25);
+    border-radius: 12px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: auto;
+  }
+  .sn-hub-main {
+    flex: 1;
+    padding: 28px 32px 40px;
+    min-width: 0;
+  }
+  .sn-kpi-featured {
+    background: linear-gradient(135deg, #5C1A2B 0%, #3E0F1C 100%);
+    border-radius: 14px;
+    color: #fff;
+    padding: 22px 24px;
+    box-shadow: 0 10px 26px rgba(92, 26, 43, 0.16);
+  }
+  .sn-kpi-std {
+    background: #fff;
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 22px 24px;
+    box-shadow: var(--shadow-soft);
+  }
+  @media (max-width: 991px) {
+    .sn-hub-shell { flex-direction: column; }
+    .sn-hub-sidebar {
+      width: 100%;
+      height: auto;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: 12px 16px;
+      gap: 12px;
+      overflow-y: visible;
+    }
+    .sn-hub-mobile-collapse { display: none; }
+    .sn-hub-mobile-collapse.is-open { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
+    .sn-hub-main { padding: 18px 16px 32px; }
+  }
+</style>
+
+<div class="sn-hub-shell">
+  <!-- Deep Wine Gradient Sidebar -->
+  <aside class="sn-hub-sidebar">
+    <div class="d-flex align-items-center justify-content-between gap-2 px-1">
+      <a href="{% url 'analytics_dashboard' %}" class="text-decoration-none d-inline-flex align-items-center gap-2" style="background: #FDF8F6; border-radius: 12px; padding: 6px 12px; box-shadow: 0 6px 14px rgba(0,0,0,0.18);">
+        {% load static %}
+        <img src="{% static 'stylenest-logo-v2.png' %}?v=1" alt="StyleNest" style="display: block; height: 42px; width: auto; object-fit: contain;">
+        <span style="font-size: 9.5px; letter-spacing: 0.16em; color: var(--wine-dark); font-weight: 700;">STUDIO</span>
+      </a>
+      <button type="button" class="btn btn-sm d-lg-none" onclick="document.getElementById('snHubNavWrap').classList.toggle('is-open')" aria-label="Toggle Admin Menu"
+        style="border: 1px solid rgba(242, 213, 209, 0.45); color: #fff; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600;">
+        <i class="bi bi-list me-1"></i> Menu
+      </button>
+    </div>
+
+    <div id="snHubNavWrap" class="sn-hub-mobile-collapse d-lg-flex flex-column gap-4 flex-grow-1">
+      <nav class="d-flex flex-column gap-1">
+        <a class="sn-hub-nav-link active" href="#overview" onclick="switchHubTab('overview', this)">
+          <i class="bi bi-grid"></i> Overview
+        </a>
+        <a class="sn-hub-nav-link" href="#orders" onclick="switchHubTab('orders', this)">
+          <i class="bi bi-box-seam"></i> Orders
+          <span class="badge rounded-pill ms-auto" style="background: rgba(255,255,255,0.18); color: #fff; font-size: 11px;">{{ total_orders }}</span>
+        </a>
+        <a class="sn-hub-nav-link" href="#products" onclick="switchHubTab('products', this)">
+          <i class="bi bi-bag"></i> Products &amp; Stock
+          {% if low_stock_count > 0 %}
+          <span class="badge rounded-pill ms-auto" style="background: #9E2A3B; color: #fff; font-size: 11px;">{{ low_stock_count }}</span>
+          {% endif %}
+        </a>
+        <a class="sn-hub-nav-link" href="#customers" onclick="switchHubTab('customers', this)">
+          <i class="bi bi-people"></i> Customers
+        </a>
+        <a class="sn-hub-nav-link" href="#coupons" onclick="switchHubTab('coupons', this)">
+          <i class="bi bi-ticket-perforated"></i> Coupons &amp; Alerts
+        </a>
+        <a class="sn-hub-nav-link" href="/admin/store/review/">
+          <i class="bi bi-star"></i> Reviews
+        </a>
+      </nav>
+
+      <div class="sn-hub-quick">
+        <div style="font-size: 10px; letter-spacing: 0.16em; color: var(--blush); font-weight: 600;">QUICK ACTIONS</div>
+        <a href="/admin/store/product/bulk-upload-products/" class="btn btn-blush btn-sm w-100 py-2 text-nowrap" style="font-size: 11px;">Bulk Upload Photos</a>
+        <a href="/" class="btn btn-sm w-100 py-2 text-nowrap" style="border: 1px solid var(--blush); color: #fff; border-radius: 999px; font-size: 11px; font-weight: 600;">View Storefront</a>
+        <a href="/admin/" class="btn btn-sm w-100 py-1 text-decoration-none" style="color: var(--blush); font-size: 11px;">Classic Admin →</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="sn-hub-main">
+    <!-- Top Bar -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+      <div>
+        <div id="hubTabEyebrow" class="text-uppercase fw-semibold" style="font-size: 10.5px; letter-spacing: 0.2em; color: var(--wine-soft);">Executive Overview</div>
+        <h1 id="hubTabTitle" class="mb-0" style="font-family: 'Playfair Display', serif; font-size: 30px; color: var(--wine-dark);">
+          Welcome back, <em style="color: var(--wine-dark);">{{ request.user.first_name|default:request.user.username }}</em>
+        </h1>
+      </div>
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <form action="/admin/store/product/" method="GET" class="d-flex align-items-center bg-white border rounded-pill px-3" style="border-color: var(--border-subtle) !important; width: 220px; height: 38px;">
+          <label for="hubSearchInput" class="visually-hidden">Search products</label>
+          <i class="bi bi-search me-2" style="color: var(--text-muted); font-size: 13px;"></i>
+          <input id="hubSearchInput" type="text" name="q" placeholder="Search styles..." class="border-0 bg-transparent w-100 small" style="outline: none;">
+        </form>
+        <a href="/admin/store/product/add/" class="btn btn-trendy px-4 py-2 text-nowrap">+ Add Product</a>
+        <div class="rounded-circle d-none d-sm-flex align-items-center justify-content-center fw-bold" style="width: 40px; height: 40px; background: var(--blush); border: 1.5px solid var(--wine); color: var(--wine-dark); font-family: 'Playfair Display', serif;">
+          {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: OVERVIEW -->
+    <div id="tab-overview" class="hub-tab">
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+          <div class="sn-kpi-featured h-100">
+            <div class="text-uppercase fw-semibold mb-2" style="font-size: 10px; letter-spacing: 0.14em; color: var(--blush);">Total Revenue</div>
+            <div style="font-family: 'Playfair Display', serif; font-size: clamp(1.3rem, 2.3vw, 1.85rem); font-weight: 700; line-height: 1.15;">₹{{ total_revenue_fmt }}</div>
+            <div class="mt-2 small" style="color: var(--blush); font-size: 11.5px;">{{ active_orders }} active order{{ active_orders|pluralize }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="sn-kpi-std h-100">
+            <div class="text-uppercase fw-semibold mb-2" style="font-size: 10px; letter-spacing: 0.14em; color: var(--text-muted);">Total Orders</div>
+            <div style="font-family: 'Playfair Display', serif; font-size: clamp(1.3rem, 2.3vw, 1.85rem); font-weight: 700; color: var(--wine-dark); line-height: 1.15;">{{ total_orders }}</div>
+            <div class="mt-2 small" style="color: var(--text-muted); font-size: 11.5px;">{{ pending_returns }} return request{{ pending_returns|pluralize }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="sn-kpi-std h-100">
+            <div class="text-uppercase fw-semibold mb-2" style="font-size: 10px; letter-spacing: 0.14em; color: var(--text-muted);">Avg Order Value</div>
+            <div style="font-family: 'Playfair Display', serif; font-size: clamp(1.3rem, 2.3vw, 1.85rem); font-weight: 700; color: var(--wine-dark); line-height: 1.15;">₹{{ avg_order_value_fmt }}</div>
+            <div class="mt-2 small" style="color: #2F6F52; font-size: 11.5px;">{{ total_customers }} customer{{ total_customers|pluralize }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="sn-kpi-std h-100">
+            <div class="text-uppercase fw-semibold mb-2" style="font-size: 10px; letter-spacing: 0.14em; color: var(--text-muted);">Low Stock Alerts</div>
+            <div style="font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; color: #9E2A3B; line-height: 1.1;">{{ low_stock_count }}</div>
+            <div class="mt-2 small" style="color: var(--text-muted); font-size: 11.5px;">{{ pending_alerts }} restock alert{{ pending_alerts|pluralize }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="row g-3 mb-4">
+        <div class="col-lg-8">
+          <div class="sn-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="mb-0" style="font-family: 'Playfair Display', serif; color: var(--wine-dark);">Revenue — Last 14 Days</h5>
+              <span class="badge rounded-pill px-3 py-2 fw-semibold" style="background: var(--blush-soft); color: var(--wine); border: 1px solid var(--border-subtle); font-size: 11px;">Last 14 Days</span>
+            </div>
+            <div style="height: 240px;"><canvas id="revenueChart"></canvas></div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="sn-card p-4 h-100">
+            <h5 class="mb-3" style="font-family: 'Playfair Display', serif; color: var(--wine-dark);">Order Status Mix</h5>
+            {% if status_values_json != '[]' %}
+            <div style="height: 240px;"><canvas id="statusChart"></canvas></div>
+            {% else %}
+            <div class="d-flex align-items-center justify-content-center h-75 small" style="color: var(--text-muted);">No orders yet.</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Recent Orders & Top-Selling Pieces -->
+      <div class="row g-3">
+        <div class="col-lg-8">
+          <div class="sn-card overflow-hidden h-100">
+            <div class="px-4 py-3 d-flex justify-content-between align-items-center" style="background: var(--blush-soft); border-bottom: 1px solid var(--border-subtle);">
+              <span class="fw-bold text-uppercase" style="font-size: 11px; letter-spacing: 0.16em; color: var(--wine);">Recent Orders</span>
+              <a href="#orders" onclick="switchHubTab('orders')" class="small fw-semibold text-decoration-none" style="color: var(--wine);">View all →</a>
+            </div>
+            <div class="table-responsive">
+              <table class="table align-middle mb-0">
+                <tbody>
+                  {% for o in recent_orders|slice:":5" %}
+                  <tr style="border-color: var(--blush-tint);">
+                    <td class="ps-4 fw-semibold small" style="color: var(--wine-dark);">#SN-{{ o.pk }}</td>
+                    <td class="small">{{ o.user.get_full_name|default:o.user.username }}</td>
+                    <td class="text-end fw-semibold small" style="color: var(--wine);">₹{{ o.total_price|floatformat:0 }}</td>
+                    <td class="pe-4 text-end">
+                      <span class="badge rounded-pill text-uppercase" style="
+                        {% if o.status == 'delivered' %}background: #2F6F52; color: #fff;
+                        {% elif o.status == 'shipped' %}background: var(--wine-soft); color: #fff;
+                        {% elif o.status == 'processing' %}background: var(--blush); color: var(--wine-dark);
+                        {% elif o.status == 'cancelled' %}background: #9E2A3B; color: #fff;
+                        {% else %}background: var(--blush-tint); color: var(--wine-dark);{% endif %}
+                        font-size: 10px; padding: 5px 12px; letter-spacing: 0.06em;">
+                        {{ o.get_status_display }}
+                      </span>
+                    </td>
+                  </tr>
+                  {% empty %}
+                  <tr><td colspan="4" class="text-center py-4 small" style="color: var(--text-muted);">No orders placed yet.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="sn-card overflow-hidden h-100">
+            <div class="px-4 py-3" style="background: var(--blush-soft); border-bottom: 1px solid var(--border-subtle);">
+              <span class="fw-bold text-uppercase" style="font-size: 11px; letter-spacing: 0.16em; color: var(--wine);">Top-Selling Pieces</span>
+            </div>
+            <div class="p-3 d-flex flex-column gap-2">
+              {% for row in top_products|slice:":4" %}
+              <a href="/admin/store/product/{{ row.product_id }}/change/" class="d-flex align-items-center gap-3 p-1 px-2 text-decoration-none" style="color: var(--primary-dark);">
+                {% if row.product__image %}
+                <img src="/media/{{ row.product__image }}" style="width: 38px; height: 46px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-subtle); flex-shrink: 0;">
+                {% else %}
+                <div style="width: 38px; height: 46px; border-radius: 6px; background: var(--blush-soft); border: 1px solid var(--border-subtle); flex-shrink: 0;"></div>
+                {% endif %}
+                <div class="overflow-hidden">
+                  <div class="small fw-semibold text-truncate">{{ row.product__name }}</div>
+                  <div style="font-size: 11px; color: var(--text-muted);">{{ row.product__category__name }} &bull; {{ row.units }} sold</div>
+                </div>
+              </a>
+              {% empty %}
+              <p class="small text-center py-3 mb-0" style="color: var(--text-muted);">Sales data will appear here.</p>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: ORDERS -->
+    <div id="tab-orders" class="hub-tab d-none">
+      <div class="sn-card overflow-hidden">
+        <div class="px-4 py-3 d-flex justify-content-between align-items-center" style="background: var(--blush-soft); border-bottom: 1px solid var(--border-subtle);">
+          <span class="fw-bold text-uppercase" style="font-size: 11px; letter-spacing: 0.16em; color: var(--wine);">Manage Orders (Quick Status Update)</span>
+          <a href="/admin/orders/order/" class="small fw-semibold text-decoration-none" style="color: var(--wine);">Classic Order List →</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th class="ps-4 small text-uppercase">Order</th>
+                <th class="small text-uppercase">Customer</th>
+                <th class="small text-uppercase">Total</th>
+                <th class="small text-uppercase">Status &amp; Tracking</th>
+                <th class="pe-4 text-end small text-uppercase">Edit</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for o in recent_orders %}
+              <tr>
+                <td class="ps-4">
+                  <div class="fw-semibold small" style="color: var(--wine-dark);">#SN-{{ o.pk }}</div>
+                  <div style="font-size: 11px; color: var(--text-muted);">{{ o.created_at|date:"M d, Y" }}</div>
+                </td>
+                <td class="small">
+                  <div class="fw-medium">{{ o.user.username }}</div>
+                  <div style="font-size: 11px; color: var(--text-muted);">{{ o.phone }}</div>
+                </td>
+                <td class="fw-semibold small" style="color: var(--wine);">
+                  ₹{{ o.total_price|floatformat:0 }}
+                  {% if o.paid %}<span class="badge rounded-pill ms-1" style="background: #2F6F52; color: #fff; font-size: 9px;">PAID</span>{% endif %}
+                </td>
+                <td>
+                  <form method="POST" action="{% url 'admin_update_order_status' o.pk %}" class="d-flex flex-wrap gap-2 align-items-center">
+                    {% csrf_token %}
+                    <label for="ord-status-{{ o.pk }}" class="visually-hidden">Order #{{ o.pk }} status</label>
+                    <select id="ord-status-{{ o.pk }}" name="status" class="form-select form-select-sm" style="width: 145px;">
+                      {% for val, label in order_status_choices %}
+                      <option value="{{ val }}" {% if o.status == val %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                    <label for="ord-track-{{ o.pk }}" class="visually-hidden">Order #{{ o.pk }} tracking number</label>
+                    <input id="ord-track-{{ o.pk }}" type="text" name="tracking_number" value="{{ o.tracking_number }}" placeholder="Tracking #" class="form-control form-control-sm" style="width: 130px;">
+                    <button type="submit" class="btn btn-trendy btn-sm py-1 px-3">Save</button>
+                  </form>
+                </td>
+                <td class="pe-4 text-end">
+                  <a href="/admin/orders/order/{{ o.pk }}/change/" class="btn btn-outline-dark btn-sm py-1 px-2"><i class="bi bi-pencil"></i></a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" class="text-center py-4 small" style="color: var(--text-muted);">No orders placed yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: PRODUCTS & STOCK -->
+    <div id="tab-products" class="hub-tab d-none">
+      {% if low_variants or low_products %}
+      <div class="sn-card overflow-hidden mb-4" style="border-color: #E4B4B4 !important;">
+        <div class="px-4 py-3" style="background: #FDECEC; border-bottom: 1px solid #E4B4B4;">
+          <span class="fw-bold text-uppercase" style="font-size: 11px; letter-spacing: 0.14em; color: #9E2A3B;">Low-Stock Alerts (≤ 5)</span>
+        </div>
+        <div class="p-3 row g-2">
+          {% for v in low_variants %}
+          <div class="col-md-6">
+            <a href="/admin/store/product/{{ v.product_id }}/change/" class="d-flex justify-content-between align-items-center p-2 px-3 bg-white border text-decoration-none" style="border-radius: 10px; border-color: var(--border-subtle) !important; color: var(--primary-dark);">
+              <span class="small fw-medium">{{ v.product.name }} <span class="text-muted">({{ v.size }}{% if v.color %} / {{ v.color }}{% endif %})</span></span>
+              <span class="badge rounded-pill" style="background: #9E2A3B; color: #fff;">{{ v.stock }} left</span>
+            </a>
+          </div>
+          {% endfor %}
+          {% for p in low_products %}
+          <div class="col-md-6">
+            <a href="/admin/store/product/{{ p.pk }}/change/" class="d-flex justify-content-between align-items-center p-2 px-3 bg-white border text-decoration-none" style="border-radius: 10px; border-color: var(--border-subtle) !important; color: var(--primary-dark);">
+              <span class="small fw-medium">{{ p.name }}</span>
+              <span class="badge rounded-pill" style="background: {% if p.stock == 0 %}#9E2A3B{% else %}var(--blush){% endif %}; color: {% if p.stock == 0 %}#fff{% else %}var(--wine-dark){% endif %};">{{ p.stock }} left</span>
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="sn-card overflow-hidden">
+        <div class="px-4 py-3 d-flex justify-content-between align-items-center" style="background: var(--blush-soft); border-bottom: 1px solid var(--border-subtle);">
+          <span class="fw-bold text-uppercase" style="font-size: 11px; letter-spacing: 0.14em; color: var(--wine);">Catalog Products</span>
+          <div class="d-flex gap-2">
+            <a href="/admin/store/product/bulk-upload-products/" class="btn btn-trendy btn-sm py-1 px-3">Bulk Upload</a>
+            <a href="/admin/store/product/add/" class="btn btn-outline-trendy btn-sm py-1 px-3">+ Add</a>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th class="ps-4 small text-uppercase">Product</th>
+                <th class="small text-uppercase">Category</th>
+                <th class="small text-uppercase">Price</th>
+                <th class="small text-uppercase">Stock</th>
+                <th class="pe-4 text-end small text-uppercase">Edit</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in all_products %}
+              <tr>
+                <td class="ps-4">
+                  <div class="d-flex align-items-center gap-3">
+                    {% if p.image %}
+                    <img src="{{ p.image.url }}" loading="lazy" decoding="async" alt="{{ p.name }}" style="width: 40px; height: 50px; object-fit: cover; border-radius: 6px;">
+                    {% else %}
+                    <div style="width: 40px; height: 50px; border-radius: 6px; background: var(--blush-soft);"></div>
+                    {% endif %}
+                    <div>
+                      <div class="fw-medium small">{{ p.name }}</div>
+                      <div style="font-size: 11px; color: var(--text-muted);">{{ p.img_count }} gallery photo{{ p.img_count|pluralize }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="small" style="color: var(--text-muted);">{{ p.category.name }}</td>
+                <td class="small fw-semibold" style="color: var(--wine);">₹{{ p.effective_price|floatformat:0 }}</td>
+                <td><span class="badge rounded-pill" style="background: {% if p.total_stock == 0 %}#9E2A3B{% elif p.total_stock <= 5 %}var(--blush){% else %}var(--blush-soft){% endif %}; color: {% if p.total_stock == 0 %}#fff{% else %}var(--wine-dark){% endif %};">{{ p.total_stock }}</span></td>
+                <td class="pe-4 text-end"><a href="/admin/store/product/{{ p.pk }}/change/" class="btn btn-outline-dark btn-sm py-1 px-2"><i class="bi bi-pencil"></i></a></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: CUSTOMERS -->
+    <div id="tab-customers" class="hub-tab d-none">
+      <div class="sn-card overflow-hidden">
+        <div class="px-4 py-3" style="background: var(--blush-soft); border-bottom: 1px solid var(--border-subtle);">
+          <span class="fw-bold text-uppercase" style="font-size: 11px; letter-spacing: 0.14em; color: var(--wine);">Customers</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th class="ps-4 small text-uppercase">Customer</th>
+                <th class="small text-uppercase">Email</th>
+                <th class="small text-uppercase">Joined</th>
+                <th class="small text-uppercase text-center">Orders</th>
+                <th class="pe-4 text-end small text-uppercase">Total Spend</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in customers %}
+              <tr>
+                <td class="ps-4 fw-medium small">{{ c.get_full_name|default:c.username }} <span class="text-muted">(@{{ c.username }})</span></td>
+                <td class="small" style="color: var(--text-muted);">{{ c.email|default:"—" }}</td>
+                <td class="small" style="color: var(--text-muted);">{{ c.date_joined|date:"M d, Y" }}</td>
+                <td class="text-center"><span class="badge rounded-pill" style="background: var(--blush-soft); color: var(--wine-dark);">{{ c.order_count }}</span></td>
+                <td class="pe-4 text-end fw-semibold small" style="color: var(--wine);">₹{{ c.total_spend|default:0|floatformat:0 }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" class="text-center py-4 small" style="color: var(--text-muted);">No customers yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: COUPONS & ALERTS -->
+    <div id="tab-coupons" class="hub-tab d-none">
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <div class="sn-card overflow-hidden h-100">
+            <div class="px-4 py-3 d-flex justify-content-between align-items-center" style="background: var(--blush-soft); border-bottom: 1px solid var(--border-subtle);">
+              <span class="fw-bold text-uppercase" style="font-size: 11px; letter-spacing: 0.14em; color: var(--wine);">Promo Codes</span>
+              <a href="/admin/orders/coupon/add/" class="btn btn-trendy btn-sm py-1 px-3">+ New Coupon</a>
+            </div>
+            <div class="p-3">
+              {% for cp in coupons %}
+              <div class="d-flex justify-content-between align-items-center p-3 mb-2 border" style="border-radius: 10px; border-color: var(--border-subtle) !important;">
+                <div>
+                  <div class="fw-semibold" style="color: var(--wine-dark);">{{ cp.code }}</div>
+                  <div class="small" style="color: var(--text-muted);">{% if cp.discount_type == 'percent' %}{{ cp.discount_value|floatformat:0 }}% off{% else %}₹{{ cp.discount_value|floatformat:0 }} off{% endif %} &bull; Used {{ cp.times_used }}</div>
+                </div>
+                <a href="/admin/orders/coupon/{{ cp.pk }}/change/" class="btn btn-outline-dark btn-sm py-1 px-2">Edit</a>
+              </div>
+              {% empty %}
+              <p class="small text-center py-3 mb-0" style="color: var(--text-muted);">No coupons created yet.</p>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="sn-card overflow-hidden h-100">
+            <div class="px-4 py-3 d-flex justify-content-between align-items-center" style="background: var(--blush-soft); border-bottom: 1px solid var(--border-subtle);">
+              <span class="fw-bold text-uppercase" style="font-size: 11px; letter-spacing: 0.14em; color: var(--wine);">Pending Restock Alerts</span>
+              <a href="/admin/store/backinstockalert/" class="small fw-semibold text-decoration-none" style="color: var(--wine);">Send Emails →</a>
+            </div>
+            <div class="p-3">
+              {% for a in pending_alerts_list %}
+              <div class="d-flex justify-content-between align-items-center py-2 px-2 border-bottom" style="border-color: var(--blush-tint) !important;">
+                <div class="small">
+                  <div class="fw-medium">{{ a.product.name }}</div>
+                  <div style="color: var(--text-muted); font-size: 11px;">{{ a.email }}</div>
+                </div>
+                <span class="small" style="color: var(--text-muted);">{{ a.created_at|date:"M d" }}</span>
+              </div>
+              {% empty %}
+              <p class="small text-center py-3 mb-0" style="color: var(--text-muted);">No pending restock alerts.</p>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const HUB_TITLES = {
+  overview: ['Executive Overview', 'Welcome back, <em>{{ request.user.first_name|default:request.user.username|escapejs }}</em>'],
+  orders: ['Fulfillment Queue', 'Orders &amp; Tracking'],
+  products: ['Catalog Management', 'Products &amp; Inventory'],
+  customers: ['Shopper Insights', 'Customer Directory'],
+  coupons: ['Promotions &amp; Alerts', 'Coupons &amp; Restock']
+};
+
+function switchHubTab(tabName, linkEl) {
+  document.querySelectorAll('.hub-tab').forEach(el => el.classList.add('d-none'));
+  const target = document.getElementById('tab-' + tabName);
+  if (target) target.classList.remove('d-none');
+  document.querySelectorAll('.sn-hub-nav-link').forEach(el => el.classList.remove('active'));
+  if (linkEl) {
+    linkEl.classList.add('active');
+  } else {
+    const auto = document.querySelector(`.sn-hub-nav-link[href="#${tabName}"]`);
+    if (auto) auto.classList.add('active');
+  }
+  const meta = HUB_TITLES[tabName];
+  if (meta) {
+    const eb = document.getElementById('hubTabEyebrow');
+    const tt = document.getElementById('hubTabTitle');
+    if (eb) eb.textContent = meta[0];
+    if (tt) tt.innerHTML = meta[1];
+  }
+  const wrap = document.getElementById('snHubNavWrap');
+  if (wrap) wrap.classList.remove('is-open');
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const hash = (window.location.hash || '#overview').replace('#', '');
+  if (['overview', 'orders', 'products', 'customers', 'coupons'].includes(hash)) {
+    switchHubTab(hash);
+  }
+
+  const revCtx = document.getElementById('revenueChart');
+  if (revCtx && typeof Chart !== 'undefined') {
+    const ctx2d = revCtx.getContext('2d');
+    const grad = ctx2d.createLinearGradient(0, 0, 0, 240);
+    grad.addColorStop(0, 'rgba(92, 26, 43, 0.28)');
+    grad.addColorStop(1, 'rgba(242, 213, 209, 0.02)');
+    new Chart(revCtx, {
+      type: 'line',
+      data: {
+        labels: {{ chart_labels_json|safe }},
+        datasets: [{
+          data: {{ chart_revenue_json|safe }},
+          borderColor: '#5C1A2B',
+          borderWidth: 2.5,
+          backgroundColor: grad,
+          fill: true,
+          tension: 0.38,
+          pointBackgroundColor: '#fff',
+          pointBorderColor: '#5C1A2B',
+          pointBorderWidth: 2.2,
+          pointRadius: 4,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, grid: { color: '#F6E4E1' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  const stCtx = document.getElementById('statusChart');
+  const stVals = {{ status_values_json|safe }};
+  if (stCtx && stVals.length > 0 && typeof Chart !== 'undefined') {
+    new Chart(stCtx, {
+      type: 'doughnut',
+      data: {
+        labels: {{ status_labels_json|safe }},
+        datasets: [{
+          data: stVals,
+          backgroundColor: ['#5C1A2B', '#8A3A4E', '#D6B7B2', '#2F6F52', '#9E2A3B', '#3E0F1C'],
+          borderWidth: 0,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '64%',
+        plugins: {
+          legend: { position: 'right', labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 10, padding: 14, font: { size: 12 } } }
+        }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

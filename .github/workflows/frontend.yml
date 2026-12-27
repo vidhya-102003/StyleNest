@@ -1,0 +1,64 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend.yml'
+  pull_request:
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend.yml'
+  workflow_dispatch:
+
+jobs:
+  frontend-checks:
+    name: Validate Templates & Static Assets
+    runs-on: ubuntu-latest
+
+    env:
+      SECRET_KEY: ci-frontend-validation-key
+      DEBUG: 'True'
+      ALLOWED_HOSTS: testserver,127.0.0.1,localhost
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Compile all Django templates
+        run: |
+          python -c "
+          import os, sys, django
+          sys.path.insert(0, 'backend')
+          os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'StyleNest.settings')
+          django.setup()
+          from django.template.loader import get_template
+          count = 0
+          for root, _, files in os.walk('frontend/templates'):
+              for fname in sorted(files):
+                  if fname.endswith('.html'):
+                      rel = os.path.relpath(os.path.join(root, fname), 'frontend/templates').replace(os.sep, '/')
+                      get_template(rel)
+                      count += 1
+          print(f'Verified {count} HTML templates.')
+          assert count > 0
+          "
+
+      - name: Verify frontend static assets & collectstatic
+        run: |
+          test -s frontend/static/css/stylenest.css
+          test -s frontend/static/css/stylenest-admin.css
+          test -s frontend/static/favicon.ico
+          test -s frontend/static/stylenest-hero.jpg
+          python manage.py collectstatic --noinput
+          python manage.py check

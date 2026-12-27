@@ -1,0 +1,67 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+<div class="sn-hero-banner">
+  <div>
+    <div class="sn-hero-eyebrow">StyleNest Administration</div>
+    <h2>Welcome back, <em>{{ request.user.first_name|default:request.user.username }}</em></h2>
+    <p>Manage your catalog, bulk-upload dresses &amp; bags, fulfill orders, and run store offers from one place.</p>
+  </div>
+  <div class="sn-hero-btns">
+    <a href="{% url 'analytics_dashboard' %}" class="sn-btn-blush">Open Admin Hub →</a>
+    <a href="{% url 'admin:store_product_bulk_upload' %}" class="sn-btn-outline">Bulk Upload Photos</a>
+    <a href="{% url 'admin:store_product_add' %}" class="sn-btn-outline">+ Add Product</a>
+  </div>
+</div>
+
+{% if sn_kpis %}
+<div class="sn-kpi-row">
+  <div class="sn-kpi wine">
+    <div class="sn-kpi-label">Total Revenue</div>
+    <div class="sn-kpi-val">₹{{ sn_kpis.revenue_fmt }}</div>
+  </div>
+  <div class="sn-kpi">
+    <div class="sn-kpi-label">Total Orders</div>
+    <div class="sn-kpi-val">{{ sn_kpis.orders }}</div>
+  </div>
+  <div class="sn-kpi">
+    <div class="sn-kpi-label">Products</div>
+    <div class="sn-kpi-val">{{ sn_kpis.products }}</div>
+  </div>
+  <div class="sn-kpi">
+    <div class="sn-kpi-label">Customers</div>
+    <div class="sn-kpi-val">{{ sn_kpis.customers }}</div>
+  </div>
+  <div class="sn-kpi">
+    <div class="sn-kpi-label">Low Stock (≤5)</div>
+    <div class="sn-kpi-val danger">{{ sn_kpis.low_stock }}</div>
+  </div>
+</div>
+{% endif %}
+
+{% if sn_cards %}
+<h3 class="sn-section-title">Manage Store</h3>
+<div class="sn-card-grid">
+  {% for card in sn_cards %}
+  <div class="sn-mod-card">
+    <div class="sn-mod-top">
+      <div class="sn-mod-icon"><i class="bi {{ card.icon }}"></i></div>
+      <span class="sn-mod-count">{{ card.count }} item{{ card.count|pluralize }}</span>
+    </div>
+    <div>
+      <h4 class="sn-mod-title">{{ card.title }}</h4>
+      <p class="sn-mod-desc">{{ card.desc }}</p>
+    </div>
+    <div class="sn-mod-actions">
+      <a href="{{ card.list_url }}" class="sn-mod-btn-primary">Manage →</a>
+      {% if card.add_url %}
+      <a href="{{ card.add_url }}" class="sn-mod-btn-ghost">+ Add</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{{ block.super }}
+{% endblock %}

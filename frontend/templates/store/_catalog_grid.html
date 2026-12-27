@@ -1,0 +1,213 @@
+<!-- Main 2-Column Catalog Layout: Sticky Left Filter Sidebar + Right Product Grid -->
+<div class="row g-4 align-items-start">
+    <!-- Left Sidebar Filters (Pinned on Desktop) -->
+    <aside class="col-12 col-lg-3 sn-cat-aside-sticky">
+        <div class="collapse d-lg-block" id="catLeftFilters">
+            <div class="sn-card p-3 p-lg-4 sn-cat-filter-aside">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+                    <h6 class="text-uppercase mb-0 fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.16em; color: var(--wine-dark);">
+                        <i class="bi bi-sliders me-1"></i> Filters
+                    </h6>
+                    {% if has_any_filter %}
+                    <a href="{{ reset_url }}" class="small text-decoration-none fw-medium" style="font-size: 0.72rem; color: var(--wine);">Clear All</a>
+                    {% endif %}
+                </div>
+
+                <form method="GET" action="{% url 'shop' %}">
+                    {% if current_sort %}<input type="hidden" name="sort" value="{{ current_sort }}">{% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-medium mb-1" style="color: var(--wine-dark); font-size: 0.78rem;">Search</label>
+                        <input type="text" name="q" class="form-control form-control-sm py-2 px-3"
+                               placeholder="{% if category %}Search {{ category.name }}...{% else %}Search styles...{% endif %}"
+                               value="{{ query|default:'' }}">
+                    </div>
+
+                    {% if show_category_select %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-medium mb-1" style="color: var(--wine-dark); font-size: 0.78rem;">Category</label>
+                        <select name="category" class="form-select form-select-sm py-2 px-3">
+                            <option value="">All Categories</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"i" %}selected{% endif %}>{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% elif category %}
+                    <input type="hidden" name="category" value="{{ category.pk }}">
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-medium mb-1" style="color: var(--wine-dark); font-size: 0.78rem;">Price Range (₹)</label>
+                        <div class="d-flex gap-2">
+                            <input type="number" name="min_price" class="form-control form-control-sm py-2 px-2" placeholder="Min" value="{{ min_price|default:'' }}">
+                            <input type="number" name="max_price" class="form-control form-control-sm py-2 px-2" placeholder="Max" value="{{ max_price|default:'' }}">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" name="in_stock" id="catInStock" {% if in_stock == 'on' %}checked{% endif %}>
+                            <label class="form-check-label small fw-medium ms-1" for="catInStock" style="color: var(--wine-dark); font-size: 0.8rem;">In Stock Only</label>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-trendy sn-filter-btn flex-grow-1">
+                            {% if has_any_filter %}Apply{% else %}Apply Filters{% endif %}
+                        </button>
+                        {% if has_any_filter %}
+                        <a href="{{ reset_url }}" class="btn btn-outline-trendy sn-filter-btn px-3">Reset</a>
+                        {% endif %}
+                    </div>
+                </form>
+
+                <div class="mt-3 pt-3 border-top" style="border-color: var(--border-subtle) !important;">
+                    <h6 class="text-uppercase mb-2" style="font-size: 0.66rem; letter-spacing: 0.16em; color: var(--text-muted);">Categories</h6>
+                    <div class="d-flex flex-wrap gap-1">
+                        <a href="{% url 'shop' %}" class="sn-cat-chip {% if not category and not selected_category %}is-active{% endif %}">All</a>
+                        {% for cat in categories %}
+                        <a href="{% url 'category_detail' cat.id %}" class="sn-cat-chip {% if category and cat.id == category.id or selected_category == cat.id|stringformat:'i' %}is-active{% endif %}">
+                            {{ cat.name }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Right Product Grid -->
+    <div class="col-12 col-lg-9">
+        <div class="row g-4">
+            {% for product in products %}
+            <div class="col-6 col-md-4 animate-reveal" style="animation-delay: calc({{ forloop.counter0 }} * 0.04s);">
+                <div class="card h-100 product-card">
+                    <div class="product-img-wrap">
+                        {% if product.is_upcoming_drop %}
+                        <span class="position-absolute top-0 start-0 m-3 sn-badge-drop" style="z-index: 5;">Dropping Soon</span>
+                        {% elif product.total_stock <= 0 %}
+                        <span class="position-absolute top-0 start-0 m-3 sn-badge-muted" style="z-index: 5;">Sold Out</span>
+                        {% elif product.on_sale %}
+                        <span class="position-absolute top-0 start-0 m-3 sn-badge-sale" style="z-index: 5;">Sale</span>
+                        {% endif %}
+
+                        <a href="{% url 'product_detail' product.pk %}" class="d-block w-100 h-100">
+                            {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                            {% else %}
+                            <div class="w-100 h-100 d-flex align-items-center justify-content-center" style="background: var(--blush-soft); color: var(--wine); font-family: 'Playfair Display', serif; font-size: 2.4rem;">
+                                SN
+                            </div>
+                            {% endif %}
+                        </a>
+
+                        {% if request.user.is_authenticated %}
+                        <button type="button"
+                            onclick="toggleWishlist({{ product.pk }}, this)"
+                            class="heart-btn {% if product.pk in wished_ids %}active{% endif %}"
+                            style="position: absolute; top: 12px; right: 12px; z-index: 6;"
+                            title="Save to Wishlist">
+                            <i class="bi {% if product.pk in wished_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                        </button>
+                        {% endif %}
+
+                        <div class="position-absolute w-100 bottom-0 start-0 p-3 d-flex justify-content-center opacity-0 product-overlay" style="z-index: 4; pointer-events: none;">
+                            <a href="{% url 'product_detail' product.pk %}" class="btn btn-blush py-2 px-4" style="font-size: 0.7rem; pointer-events: auto;">
+                                View Style
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="card-body text-center p-3">
+                        <div class="text-uppercase mb-1" style="font-size: 0.65rem; letter-spacing: 0.14em; color: var(--text-muted);">{{ product.category.name }}</div>
+                        <a href="{% url 'product_detail' product.pk %}" class="text-decoration-none">
+                            <h6 class="card-title mb-2 fw-medium text-truncate" style="font-size: 0.95rem; color: var(--primary-dark);">{{ product.name }}</h6>
+                        </a>
+                        {% if product.on_sale %}
+                        <p class="mb-0">
+                            <span class="fw-semibold" style="color: var(--wine); font-size: 1rem;">₹{{ product.discount_price|floatformat:0 }}</span>
+                            <span class="text-decoration-line-through ms-2 small" style="color: var(--text-muted);">₹{{ product.price|floatformat:0 }}</span>
+                        </p>
+                        {% else %}
+                        <p class="fw-semibold mb-0" style="color: var(--wine); font-size: 1rem;">₹{{ product.price|floatformat:0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-stars mb-3 d-block" style="font-size: 2.5rem; color: var(--border-strong);"></i>
+                <p class="mb-3" style="color: var(--text-muted);">No styles match your current filters.</p>
+                <a href="{{ reset_url }}" class="btn btn-outline-trendy px-4">Reset Filters</a>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <nav aria-label="Catalog pagination" class="mt-5">
+            <ul class="pagination justify-content-center gap-2">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?{% if query_params %}{{ query_params }}&{% endif %}page={{ page_obj.previous_page_number }}">← Prev</a>
+                </li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                    <a class="page-link" href="?{% if query_params %}{{ query_params }}&{% endif %}page={{ num }}">{{ num }}</a>
+                </li>
+                {% endfor %}
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?{% if query_params %}{{ query_params }}&{% endif %}page={{ page_obj.next_page_number }}">Next →</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    @media (min-width: 992px) {
+        .sn-cat-aside-sticky {
+            position: sticky;
+            top: 96px;
+        }
+    }
+    .sn-cat-filter-aside {
+        overflow: visible;
+    }
+    .sn-filter-btn {
+        height: 38px;
+        padding: 0 14px !important;
+        font-size: 0.72rem !important;
+        letter-spacing: 0.08em !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        line-height: 1;
+    }
+    .sn-cat-chip {
+        display: inline-block;
+        padding: 4px 11px;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        color: var(--primary-dark);
+        background: var(--blush-soft);
+        border: 1px solid var(--border-subtle);
+        text-decoration: none;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .sn-cat-chip:hover {
+        border-color: var(--wine);
+        color: var(--wine);
+    }
+    .sn-cat-chip.is-active {
+        background: var(--wine);
+        border-color: var(--wine);
+        color: #FFFFFF;
+        font-weight: 500;
+    }
+</style>

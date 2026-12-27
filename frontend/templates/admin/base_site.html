@@ -1,0 +1,32 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | StyleNest Admin{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="icon" href="{% static 'favicon.ico' %}?v=4" type="image/x-icon">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="{% static 'css/stylenest-admin.css' %}?v=7">
+{% endblock %}
+
+{% block branding %}
+  <div id="site-name">
+    <a href="{% url 'admin:index' %}" class="sn-logo-wrap" style="text-decoration:none;">
+      <img src="{% static 'stylenest-logo-v2.png' %}?v=1" alt="StyleNest" height="74" style="display:block; width:auto; object-fit:contain; margin:-10px 0;">
+    </a>
+    <div class="sn-login-sub">Admin Portal</div>
+  </div>
+{% endblock %}
+
+{% block userlinks %}
+  <a href="{% url 'analytics_dashboard' %}">Admin Hub</a>
+  <a href="/">View Store</a>
+  {% if user.has_usable_password %}
+    <a href="{% url 'admin:password_change' %}">Password</a>
+  {% endif %}
+  <form id="logout-form" method="post" action="{% url 'admin:logout' %}" style="display:inline; margin:0;">
+    {% csrf_token %}
+    <button type="submit">Log out</button>
+  </form>
+{% endblock %}

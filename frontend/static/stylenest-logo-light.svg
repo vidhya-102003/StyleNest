@@ -1,0 +1,10 @@
+<svg width="210" height="44" viewBox="0 0 210 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Minimal Luxury Monogram Seal (Light on Deep Wine) -->
+  <rect x="2" y="4" width="36" height="36" rx="10" fill="#F2D5D1" fill-opacity="0.14" stroke="#F2D5D1" stroke-width="1.1"/>
+  <path d="M24.8 15.8C23.7 14.7 22 14.1 20 14.1C16.8 14.1 14.7 15.7 14.7 17.9C14.7 20.1 16.5 21.1 20.2 21.9C23.6 22.6 25.3 23.6 25.3 25.9C25.3 28.2 23.1 29.9 19.8 29.9C17.4 29.9 15.5 29.1 14.3 27.8" stroke="#FDF8F6" stroke-width="1.9" stroke-linecap="round"/>
+  <path d="M20 11.2L21.3 12.5L20 13.8L18.7 12.5L20 11.2Z" fill="#F2D5D1"/>
+  <!-- Balanced Luxury Wordmark -->
+  <text x="50" y="26" fill="#FFFFFF" font-family="Playfair Display, Georgia, serif" font-size="22" font-weight="600" letter-spacing="3.5">STYLENEST</text>
+  <line x1="51" y1="32.5" x2="112" y2="32.5" stroke="#F2D5D1" stroke-opacity="0.45" stroke-width="1"/>
+  <text x="118" y="35" fill="#F2D5D1" font-family="DM Sans, Arial, sans-serif" font-size="7.2" font-weight="600" letter-spacing="2.4">ATELIER</text>
+</svg>

@@ -1,0 +1,509 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Checkout | STYLENEST{% endblock %}
+
+{% block content %}
+<div class="container py-5 mb-5">
+    <div class="row g-5">
+
+        <!-- ── Shipping Form ─────────────────────────── -->
+        <div class="col-lg-7">
+            <h2 class="brand-font mb-5" style="font-size: 2.2rem;">
+                SECURE <span style="color: var(--accent-pop);">CHECKOUT</span>
+            </h2>
+
+            {% if error %}
+            <div class="alert border-0 mb-4 small fw-semibold"
+                 style="border-radius: 12px; background-color: #FDECEC; color: #9E1F32; border-left: 3px solid var(--wine) !important;">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ error }}
+            </div>
+            {% endif %}
+
+            <!-- hidden form for COD (real POST) -->
+            <form method="POST" id="cod-form" class="checkout-form">
+                {% csrf_token %}
+
+                {% if saved_addresses %}
+                <!-- ── Saved Addresses ── -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label small fw-bold text-uppercase mb-0" style="letter-spacing: 2px;">Saved Addresses</label>
+                        <a href="{% url 'address_add' %}?next=/orders/place/" class="small text-dark fw-bold text-uppercase text-decoration-underline" style="font-size: 0.72rem;">+ Add New</a>
+                    </div>
+                    <div class="row g-2" id="savedAddressCards">
+                        {% for addr in saved_addresses %}
+                        <div class="col-md-6">
+                            <div class="border p-3 bg-white saved-addr-card {% if default_address and addr.pk == default_address.pk %}selected{% endif %}"
+                                 data-id="{{ addr.pk }}"
+                                 data-phone="{{ addr.phone }}"
+                                 data-address="{{ addr.formatted|escapejs }}"
+                                 style="cursor: pointer; border-radius: 12px; border-color: {% if default_address and addr.pk == default_address.pk %}var(--wine){% else %}var(--border-strong){% endif %} !important; {% if default_address and addr.pk == default_address.pk %}box-shadow: 0 6px 16px rgba(92,26,43,0.12);{% endif %}">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="badge rounded-pill text-uppercase" style="background: var(--blush-soft); color: var(--wine-dark); border: 1px solid var(--border-strong); font-size: 0.6rem;">{{ addr.label }}</span>
+                                    {% if addr.is_default %}<span class="badge rounded-pill text-uppercase" style="background: var(--wine); color: #fff; font-size: 0.6rem;">Default</span>{% endif %}
+                                </div>
+                                <div class="fw-bold small">{{ addr.full_name }}</div>
+                                <div class="text-muted" style="font-size: 0.75rem; white-space: pre-line; line-height: 1.4;">{{ addr.formatted }}</div>
+                                <div class="small fw-bold mt-1">{{ addr.phone }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <input type="hidden" name="saved_address_id" id="saved_address_id" value="{% if default_address %}{{ default_address.pk }}{% endif %}">
+                </div>
+                {% endif %}
+
+                <!-- ── Address ── -->
+                <div class="mb-3">
+                    <label for="address" class="form-label small fw-bold text-uppercase"
+                           style="letter-spacing: 2px;">Delivery Address</label>
+                    <textarea name="address" id="address" rows="4"
+                              class="form-control p-3"
+                              placeholder="House no, Street, Landmark, City, State, PIN..."
+                              required style="resize: none;">{% if default_address %}{{ default_address.formatted }}{% endif %}</textarea>
+                </div>
+
+                <!-- ── Phone ── -->
+                <div class="mb-3">
+                    <label for="phone" class="form-label small fw-bold text-uppercase"
+                           style="letter-spacing: 2px;">Phone Number</label>
+                    <input type="tel" name="phone" id="phone"
+                           class="form-control p-3"
+                           value="{% if default_address %}{{ default_address.phone }}{% endif %}"
+                           placeholder="+91 XXXXX XXXXX" required>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input class="form-check-input" type="checkbox" name="save_address" id="save_address">
+                    <label class="form-check-label small text-muted fw-bold" for="save_address">
+                        Save this address to my address book for next time
+                    </label>
+                </div>
+
+                <!-- ── Payment Method ── -->
+                <div class="mb-5">
+                    <label class="form-label small fw-bold text-uppercase mb-3"
+                           style="letter-spacing: 2px;">Payment Method</label>
+                    <div class="payment-options d-flex flex-column gap-3">
+
+                        <!-- Razorpay (UPI / Card / NetBanking / Wallets) -->
+                        <label class="payment-card" id="label-razorpay">
+                            <input class="form-check-input visually-hidden"
+                                   type="radio" name="payment_method"
+                                   id="razorpay" value="Razorpay" checked>
+                            <div class="payment-card-inner d-flex align-items-center gap-3 p-3 border"
+                                 style="cursor:pointer; transition: all 0.2s; border-radius: 12px; border-color: var(--border-strong);">
+                                <img src="https://razorpay.com/favicon.png"
+                                     alt="Razorpay" width="28" height="28"
+                                     style="object-fit:contain; border-radius:4px;">
+                                <div class="flex-grow-1">
+                                    <span class="fw-bold d-block" style="font-size:0.95rem;">
+                                        Pay Online
+                                    </span>
+                                    <span class="text-muted small">
+                                        UPI &bull; Cards &bull; NetBanking &bull; Wallets
+                                    </span>
+                                </div>
+                                <span class="badge rounded-pill text-uppercase"
+                                      style="background: var(--wine); color: #fff; font-size:0.6rem;">
+                                    RECOMMENDED
+                                </span>
+                            </div>
+                        </label>
+
+                        <!-- Cash on Delivery -->
+                        <label class="payment-card" id="label-cod">
+                            <input class="form-check-input visually-hidden"
+                                   type="radio" name="payment_method"
+                                   id="cod" value="Cash on Delivery">
+                            <div class="payment-card-inner d-flex align-items-center gap-3 p-3 border"
+                                 style="cursor:pointer; transition: all 0.2s; border-color:#ccc !important;">
+                                <i class="bi bi-cash-coin" style="font-size:1.6rem; color:#555;"></i>
+                                <div class="flex-grow-1">
+                                    <span class="fw-bold d-block" style="font-size:0.95rem;">
+                                        Cash on Delivery
+                                    </span>
+                                    <span class="text-muted small">
+                                        Pay when your styles arrive at your door.
+                                    </span>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Hidden input used when submitting COD via normal form POST -->
+                <input type="hidden" name="payment_method" id="hidden-payment-method" value="Cash on Delivery">
+
+                <button type="button" id="proceed-btn"
+                        class="d-block mx-auto px-5 py-3 fw-bold"
+                        style="background-color: var(--wine); color: #ffffff; border: none; border-radius: 50px; font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase; box-shadow: 0 8px 20px rgba(92,26,43,0.22); transition: all 0.25s ease;"
+                        onmouseover="this.style.backgroundColor='var(--wine-dark)'; this.style.transform='translateY(-2px)';"
+                        onmouseout="this.style.backgroundColor='var(--wine)'; this.style.transform='translateY(0)';">
+                    PROCEED TO PAY &nbsp;<i class="bi bi-lock-fill"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- ── Order Summary ─────────────────────────── -->
+        <div class="col-lg-5">
+            <div class="sn-card p-4"
+                 style="position: sticky; top: 100px;">
+                <h4 class="brand-font mb-4" style="font-size: 1.2rem;">
+                    YOUR <span style="color: var(--accent-pop);">BAG</span>
+                </h4>
+
+                <div class="checkout-items mb-4" style="max-height: 400px; overflow-y: auto;">
+                    {% for item in cart_items %}
+                    <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom"
+                         style="border-color: #eee !important;">
+                        <div style="width:70px; height:70px; background:#f8f9fa; border:1px solid #ddd; flex-shrink:0;">
+                            {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}"
+                                 class="w-100 h-100" style="object-fit:contain; padding:5px;">
+                            {% else %}
+                            <div class="w-100 h-100 d-flex align-items-center justify-content-center
+                                        text-muted brand-font" style="font-size:0.8rem;">CG</div>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0 brand-font" style="font-size:0.85rem;">
+                                {{ item.product.name }}
+                            </h6>
+                            <p class="text-muted small mb-0">
+                                {% if item.size != 'OS' %}Size: {{ item.size }} &nbsp;|&nbsp; {% endif %}Qty: {{ item.quantity }}
+                            </p>
+                        </div>
+                        <p class="mb-0 fw-bold">₹{{ item.total_price }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Subtotal</span>
+                    <span class="fw-bold">₹{{ pricing.subtotal|floatformat:0 }}</span>
+                </div>
+                {% if pricing.discount_amount > 0 %}
+                <div class="d-flex justify-content-between mb-2" style="color: var(--wine);">
+                    <span>Discount ({{ pricing.coupon.code }})</span>
+                    <span class="fw-bold">-₹{{ pricing.discount_amount|floatformat:0 }}</span>
+                </div>
+                {% endif %}
+                <div class="d-flex justify-content-between mb-4">
+                    <span class="text-muted">Shipping</span>
+                    <span class="fw-bold" style="color: {% if pricing.shipping_fee == 0 %}#2f6f52{% else %}var(--primary-dark){% endif %};">
+                        {% if pricing.shipping_fee == 0 %}FREE{% else %}₹{{ pricing.shipping_fee|floatformat:0 }}{% endif %}
+                    </span>
+                </div>
+                <hr class="mb-4">
+                <div class="d-flex justify-content-between mb-0">
+                    <h5 class="brand-font">TOTAL</h5>
+                    <h4 class="brand-font" style="color: var(--accent-pop);">₹{{ pricing.grand_total|floatformat:0 }}</h4>
+                </div>
+
+                <!-- secure badges -->
+                <div class="mt-4 d-flex align-items-center gap-2 text-muted" style="font-size:0.75rem;">
+                    <i class="bi bi-shield-lock-fill" style="color:var(--accent-pop);"></i>
+                    256-bit SSL encrypted &nbsp;&bull;&nbsp;
+                    <i class="bi bi-patch-check-fill" style="color:#6b8e23;"></i>
+                    Verified by Razorpay
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Razorpay JS SDK ────────────────────────────────────── -->
+<script>
+  // Show a banner if Razorpay CDN fails to load
+  function onRazorpayLoadError() {
+    document.getElementById('rzp-cdn-error').style.display = 'block';
+    document.getElementById('label-razorpay').style.opacity = '0.4';
+    document.getElementById('label-razorpay').style.pointerEvents = 'none';
+    document.getElementById('cod').checked = true;
+    if (typeof updateCardStyles === 'function') updateCardStyles();
+  }
+</script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"
+        onerror="onRazorpayLoadError()"></script>
+
+<!-- CDN error banner (hidden by default) -->
+<div id="rzp-cdn-error" class="alert border-0 mb-0 mt-3"
+     style="display:none; border-radius: 12px; background:rgba(255,160,0,0.12); color:#7a4f00; font-size:0.85rem; font-weight:600; letter-spacing:0.5px;">
+  <i class="bi bi-wifi-off me-2"></i>
+  Online payment is unavailable on this network — Razorpay couldn't load.
+  Please switch to <strong>mobile hotspot</strong> or use <strong>Cash on Delivery</strong> below.
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log("Checkout script initialized.");
+    
+    const RAZORPAY_KEY = "{{ razorpay_key }}";
+    
+    // Safely get CSRF token from the DOM instead of template tag
+    const csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
+    const CSRF_TOKEN = csrfInput ? csrfInput.value : '';
+
+    const radios       = document.querySelectorAll('input[name="payment_method"]');
+    const proceedBtn   = document.getElementById('proceed-btn');
+    const codForm      = document.getElementById('cod-form');
+
+    if (!proceedBtn || !codForm) {
+        console.error("Critical elements not found in DOM.");
+        return;
+    }
+
+    // ── Highlight selected payment card ──────────────────────
+    function updateCardStyles() {
+        radios.forEach(r => {
+            const cardInner = r.closest('.payment-card');
+            if(cardInner) {
+                const inner = cardInner.querySelector('.payment-card-inner');
+                if(inner) {
+                    if (r.checked) {
+                        inner.style.borderColor   = 'var(--wine)';
+                        inner.style.background    = 'var(--blush-soft)';
+                        inner.style.boxShadow     = '0 6px 16px rgba(92,26,43,0.1)';
+                    } else {
+                        inner.style.borderColor   = '#ccc';
+                        inner.style.background    = 'white';
+                        inner.style.boxShadow     = 'none';
+                    }
+                }
+            }
+        });
+    }
+    radios.forEach(r => r.addEventListener('change', updateCardStyles));
+    document.querySelectorAll('.payment-card').forEach(card => {
+        card.addEventListener('click', () => {
+            const radio = card.querySelector('input[type="radio"]');
+            if(radio) {
+                radio.checked = true;
+                updateCardStyles();
+            }
+        });
+    });
+    updateCardStyles();
+
+    // ── Saved address selector ────────────────────────────────
+    const savedIdInput = document.getElementById('saved_address_id');
+    const addrTextarea = document.getElementById('address');
+    const phoneInput   = document.getElementById('phone');
+    const saveCheck    = document.getElementById('save_address');
+
+    document.querySelectorAll('.saved-addr-card').forEach(card => {
+        card.addEventListener('click', () => {
+            document.querySelectorAll('.saved-addr-card').forEach(c => {
+                c.style.borderColor = '#ccc';
+                c.style.boxShadow = 'none';
+                c.classList.remove('selected');
+            });
+            card.style.borderColor = 'var(--wine)';
+            card.style.boxShadow = '0 6px 16px rgba(92,26,43,0.12)';
+            card.classList.add('selected');
+            if (savedIdInput) savedIdInput.value = card.dataset.id;
+            if (addrTextarea) addrTextarea.value = card.dataset.address;
+            if (phoneInput) phoneInput.value = card.dataset.phone;
+            if (saveCheck) saveCheck.checked = false;
+        });
+    });
+
+    if (addrTextarea) {
+        addrTextarea.addEventListener('input', () => {
+            if (savedIdInput) savedIdInput.value = '';
+        });
+    }
+
+    // ── Validate fields helper ───────────────────────────────
+    function getFormData() {
+        const addrEl = document.getElementById('address');
+        const phoneEl = document.getElementById('phone');
+        const address = addrEl ? addrEl.value.trim() : '';
+        const phone   = phoneEl ? phoneEl.value.trim() : '';
+        const saved_address_id = savedIdInput ? savedIdInput.value : '';
+        const save_address = saveCheck ? saveCheck.checked : false;
+        return { address, phone, saved_address_id, save_address };
+    }
+
+    function showError(msg) {
+        console.warn("Showing error:", msg);
+        let el = document.getElementById('js-error');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'js-error';
+            el.className = 'alert border-0 mb-4 mt-3 small fw-semibold';
+            el.style.cssText = 'border-radius:12px;background:#FDECEC;color:#9E1F32;border-left:3px solid var(--wine);';
+            codForm.prepend(el);
+        }
+        el.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-2"></i>${msg}`;
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function clearError() {
+        const el = document.getElementById('js-error');
+        if (el) el.remove();
+    }
+
+    // Make updateCardStyles globally available for the onerror callback
+    window.updateCardStyles = updateCardStyles;
+
+    // ── Main Proceed button ──────────────────────────────────
+    proceedBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        console.log("Proceed button clicked.");
+        clearError();
+        
+        const { address, phone, saved_address_id, save_address } = getFormData();
+        if (!address || !phone) {
+            showError('Please provide both your delivery address and phone number.');
+            return;
+        }
+
+        const checkedRadio = document.querySelector('input[name="payment_method"]:checked');
+        if (!checkedRadio) {
+            showError('Please select a payment method.');
+            return;
+        }
+        
+        const selectedMethod = checkedRadio.value;
+        console.log("Selected method:", selectedMethod);
+
+        if (selectedMethod === 'Cash on Delivery') {
+            console.log("Proceeding with COD...");
+            document.getElementById('hidden-payment-method').value = 'Cash on Delivery';
+            const pm = document.createElement('input');
+            pm.type = 'hidden'; pm.name = 'payment_method'; pm.value = 'Cash on Delivery';
+            codForm.appendChild(pm);
+            codForm.submit();
+            return;
+        }
+
+        // ── Razorpay flow ────────────────────────────────────
+        if (typeof window.Razorpay === 'undefined') {
+            console.error("Razorpay object is missing. CDN might be blocked.");
+            showError(
+                'Online payment is unavailable — Razorpay could not load on this network. ' +
+                'Please switch to a mobile hotspot OR select <strong>Cash on Delivery</strong> instead.'
+            );
+            return;
+        }
+
+        console.log("Initiating Razorpay API request...");
+        proceedBtn.disabled = true;
+        proceedBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>CREATING ORDER...';
+
+        try {
+            const res = await fetch("{% url 'razorpay_create_order' %}", {
+                method : 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken' : CSRF_TOKEN,
+                },
+                body: JSON.stringify({ address, phone, saved_address_id, save_address }),
+            });
+
+            if (!res.ok) {
+                console.error("Order creation failed with status:", res.status);
+                let errText = 'Failed to create order. Please try again.';
+                try {
+                    const err = await res.json();
+                    if(err.error) errText = err.error;
+                } catch(e) {}
+                showError(errText);
+                resetBtn();
+                return;
+            }
+
+            const data = await res.json();
+            console.log("Order created successfully:", data.razorpay_order_id);
+
+            const options = {
+                key         : RAZORPAY_KEY,
+                amount      : data.amount,
+                currency    : data.currency,
+                name        : 'STYLENEST',
+                description : `Order #${data.order_pk}`,
+                image       : '', 
+                order_id    : data.razorpay_order_id,
+                prefill     : {
+                    name    : data.name,
+                    email   : data.email,
+                    contact : data.phone,
+                },
+                theme       : { color: '#5C1A2B' },
+                modal       : {
+                    ondismiss: () => {
+                        console.log("Razorpay modal dismissed by user.");
+                        showError('Payment was cancelled. Please try again or choose Cash on Delivery.');
+                        resetBtn();
+                    },
+                },
+                handler: async (response) => {
+                    console.log("Payment successful, verifying signature...");
+                    proceedBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>VERIFYING...';
+
+                    try {
+                        const verifyRes = await fetch("{% url 'razorpay_verify_payment' %}", {
+                            method : 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken' : CSRF_TOKEN,
+                            },
+                            body: JSON.stringify({
+                                razorpay_order_id  : response.razorpay_order_id,
+                                razorpay_payment_id: response.razorpay_payment_id,
+                                razorpay_signature : response.razorpay_signature,
+                                order_pk           : data.order_pk,
+                            }),
+                        });
+
+                        const verifyData = await verifyRes.json();
+                        if (verifyRes.ok && verifyData.success) {
+                            console.log("Verification successful. Redirecting...");
+                            window.location.href = verifyData.redirect_url;
+                        } else {
+                            console.error("Verification failed:", verifyData);
+                            showError(verifyData.error || 'Payment verification failed. Contact support.');
+                            resetBtn();
+                        }
+                    } catch(err) {
+                        console.error("Verification error:", err);
+                        showError("Failed to verify payment with server. Check your connection.");
+                        resetBtn();
+                    }
+                },
+            };
+
+            console.log("Opening Razorpay modal...");
+            const rzp = new Razorpay(options);
+            rzp.on('payment.failed', function (response){
+                console.error("Razorpay native failure:", response.error);
+                showError(`Payment Failed: ${response.error.description}`);
+                resetBtn();
+            });
+            rzp.open();
+
+        } catch (err) {
+            console.error("Caught exception during Razorpay flow:", err);
+            showError('Something went wrong checking out. Check your internet connection.');
+            resetBtn();
+        }
+    });
+
+    function resetBtn() {
+        proceedBtn.disabled = false;
+        proceedBtn.innerHTML = 'PROCEED TO PAY &nbsp;<i class="bi bi-lock-fill"></i>';
+    }
+});
+</script>
+
+<style>
+.payment-card { display: block; user-select: none; }
+.payment-card-inner { transition: all 0.2s ease; }
+.checkout-form .form-control:focus {
+    border-color: var(--accent-pop);
+    box-shadow: 0 0 0 3px rgba(255, 77, 166, 0.1);
+}
+</style>
+{% endblock %}

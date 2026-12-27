@@ -1,0 +1,1005 @@
+/* StyleNest Classic Admin — Modern SaaS Blush & Deep Wine Redesign (v2) */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+    --sn-wine: #5C1A2B;
+    --sn-wine-dark: #3E0F1C;
+    --sn-wine-soft: #8A3A4E;
+    --sn-blush: #F2D5D1;
+    --sn-blush-soft: #FAF0EE;
+    --sn-blush-tint: #F6E4E1;
+    --sn-bg: #FDF8F6;
+    --sn-text: #24171A;
+    --sn-muted: #7A6368;
+    --sn-border: #E8D4D1;
+    --sn-shadow: 0 10px 28px rgba(92, 26, 43, 0.06);
+    --sn-shadow-hover: 0 16px 36px rgba(92, 26, 43, 0.12);
+
+    /* Django Admin Token Overrides */
+    --primary: #5C1A2B;
+    --secondary: #3E0F1C;
+    --accent: #F2D5D1;
+    --primary-fg: #FFFFFF;
+    --body-fg: #24171A;
+    --body-bg: #FDF8F6;
+    --body-quiet-color: #7A6368;
+    --body-medium-color: #4A3338;
+    --body-loud-color: #24171A;
+    --header-color: #3E0F1C;
+    --header-branding-color: #3E0F1C;
+    --header-bg: #FFFFFF;
+    --header-link-color: #5C1A2B;
+    --breadcrumbs-fg: #7A6368;
+    --breadcrumbs-link-fg: #5C1A2B;
+    --breadcrumbs-bg: #FAF0EE;
+    --link-fg: #5C1A2B;
+    --link-hover-color: #3E0F1C;
+    --link-selected-fg: #3E0F1C;
+    --hairline-color: #EFE0DD;
+    --border-color: #E8D4D1;
+    --darkened-bg: #FAF0EE;
+    --selected-bg: #F6E4E1;
+    --selected-row: #FAF0EE;
+    --button-fg: #FFFFFF;
+    --button-bg: #5C1A2B;
+    --button-hover-bg: #3E0F1C;
+    --default-button-bg: #5C1A2B;
+    --default-button-hover-bg: #3E0F1C;
+    --delete-button-bg: #9E2A3B;
+    --delete-button-hover-bg: #7A1F2D;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body, input, select, textarea, button, td, th, label, p, li, a {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
+html, body {
+    overflow-x: clip;
+}
+
+body {
+    background: var(--sn-bg) !important;
+    color: var(--sn-text) !important;
+    margin: 0 !important;
+}
+
+/* ── Modern Light Header (Pairs with Deep Wine Sidebar) ── */
+#header {
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(12px);
+    color: var(--sn-wine-dark) !important;
+    border-bottom: 1px solid var(--sn-border) !important;
+    padding: 12px 24px !important;
+    box-shadow: 0 2px 14px rgba(92, 26, 43, 0.04) !important;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+}
+
+.sn-login-sub {
+    display: none;
+}
+
+#user-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    color: var(--sn-muted) !important;
+    text-transform: none !important;
+    margin: 0 !important;
+    letter-spacing: 0 !important;
+}
+#user-tools a, #logout-form button {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    padding: 6px 13px !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--sn-border) !important;
+    background: var(--sn-bg) !important;
+    color: var(--sn-wine) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: none !important;
+}
+#user-tools a:hover, #logout-form button:hover {
+    background: var(--sn-wine) !important;
+    border-color: var(--sn-wine) !important;
+    color: #fff !important;
+}
+@media (max-width: 768px) {
+    #header {
+        padding: 10px 14px !important;
+        justify-content: space-between;
+    }
+    #user-tools {
+        width: 100%;
+        justify-content: flex-start;
+        font-size: 0 !important;
+        gap: 6px;
+    }
+    #user-tools strong {
+        display: none;
+    }
+    #user-tools a, #logout-form button {
+        padding: 5px 11px !important;
+        font-size: 11px !important;
+    }
+    div.breadcrumbs {
+        padding: 8px 14px !important;
+    }
+    .main > .content,
+    .main > #content,
+    body.dashboard #content,
+    .dashboard #content,
+    .colMS #content,
+    .colSM #content,
+    .colM #content {
+        padding: 18px 14px 40px !important;
+    }
+}
+
+/* Breadcrumbs */
+div.breadcrumbs {
+    background: var(--sn-blush-soft) !important;
+    border-bottom: 1px solid var(--sn-border) !important;
+    padding: 9px 28px !important;
+    font-size: 12px !important;
+    color: var(--sn-muted) !important;
+}
+div.breadcrumbs a {
+    color: var(--sn-wine) !important;
+    font-weight: 600;
+}
+
+/* ── Hide Django's ugly theme toggle icon if present ── */
+.theme-toggle { display: none !important; }
+
+/* ── Executive Deep Wine Gradient Left Sidebar ── */
+#nav-sidebar {
+    background: linear-gradient(180deg, #3E0F1C 0%, #5C1A2B 100%) !important;
+    border-right: none !important;
+    width: 224px !important;
+    flex: 0 0 224px !important;
+    padding: 16px 12px !important;
+    box-shadow: 4px 0 24px rgba(62, 15, 28, 0.12);
+}
+
+#toggle-nav-sidebar {
+    background: #FAF0EE !important;
+    border-right: 1px solid var(--sn-border) !important;
+    color: var(--sn-wine) !important;
+    width: 22px !important;
+}
+
+#nav-filter {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border: 1px solid rgba(242, 213, 209, 0.3) !important;
+    border-radius: 999px !important;
+    color: #FFFFFF !important;
+    padding: 8px 14px !important;
+    font-size: 12.5px !important;
+    margin-bottom: 14px !important;
+}
+#nav-filter::placeholder {
+    color: rgba(242, 213, 209, 0.72) !important;
+}
+
+#nav-sidebar .module {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin-bottom: 14px !important;
+    border-radius: 0 !important;
+}
+#nav-sidebar .module caption {
+    background: transparent !important;
+    border: none !important;
+    padding: 6px 10px 4px !important;
+    color: var(--sn-blush) !important;
+    font-size: 10px !important;
+    letter-spacing: 0.18em !important;
+    opacity: 0.85;
+}
+#nav-sidebar .module caption a.section {
+    color: var(--sn-blush) !important;
+}
+#nav-sidebar table, #nav-sidebar tr, #nav-sidebar th, #nav-sidebar td {
+    background: transparent !important;
+    border: none !important;
+}
+#nav-sidebar th {
+    padding: 3px 0 !important;
+}
+#nav-sidebar th a {
+    display: block;
+    padding: 8px 12px !important;
+    border-radius: 10px !important;
+    color: rgba(253, 248, 246, 0.92) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    transition: all 0.18s ease;
+}
+#nav-sidebar th a:hover {
+    background: rgba(242, 213, 209, 0.15) !important;
+    color: #FFFFFF !important;
+}
+#nav-sidebar .current-model {
+    background: transparent !important;
+}
+#nav-sidebar .current-model th a {
+    background: var(--sn-blush) !important;
+    color: var(--sn-wine-dark) !important;
+    font-weight: 700 !important;
+}
+#nav-sidebar td a.addlink {
+    background: none !important;
+    color: var(--sn-blush) !important;
+    font-size: 11px !important;
+    padding: 6px 8px !important;
+    opacity: 0.75;
+}
+#nav-sidebar td a.addlink:hover { opacity: 1; }
+
+/* ── Main Content Layout (override Django dashboard.css 600px cap!) ── */
+.main {
+    display: flex !important;
+    width: 100% !important;
+}
+.main > .content,
+.main > #content,
+body.dashboard #content,
+.dashboard #content,
+.colMS #content,
+.colSM #content,
+.colM #content {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 22px 26px 48px !important;
+    box-sizing: border-box !important;
+}
+
+body.dashboard .colMS,
+.colMS {
+    margin-right: 0 !important;
+}
+
+body.dashboard #content-main,
+.colMS #content-main {
+    width: 100% !important;
+    max-width: none !important;
+    float: none !important;
+    margin: 0 !important;
+}
+
+/* ── Live KPI Strip: force 5 crisp equal columns on desktop ── */
+.sn-kpi-row {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    margin-bottom: 30px !important;
+    width: 100% !important;
+}
+@media (max-width: 1100px) {
+    .sn-kpi-row { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 680px) {
+    .sn-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
+    .sn-kpi { padding: 14px 12px !important; }
+    .sn-kpi-val { font-size: 1.12rem !important; white-space: nowrap; }
+}
+
+/* ── Modern 3-Column Management Card Grid: full width ── */
+.sn-card-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 20px !important;
+    margin-bottom: 30px !important;
+    width: 100% !important;
+}
+@media (max-width: 1050px) {
+    .sn-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 640px) {
+    .sn-card-grid { grid-template-columns: 1fr !important; }
+}
+
+/* ── Put Recent Actions full-width below the card grid (no -300px float!) ── */
+body.dashboard #content-related,
+.colMS #content-related {
+    float: none !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 24px 0 0 0 !important;
+}
+
+/* ── Keep hero buttons responsive inside the banner ── */
+.sn-hero-banner {
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+.sn-hero-btns {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    flex-shrink: 0 !important;
+    max-width: 100%;
+}
+@media (max-width: 640px) {
+    .sn-hero-banner {
+        padding: 20px 18px !important;
+    }
+    .sn-hero-btns {
+        width: 100%;
+    }
+    .sn-hero-btns a {
+        flex: 1 1 auto;
+        text-align: center;
+        white-space: nowrap;
+        padding: 9px 14px !important;
+        font-size: 11px !important;
+    }
+}
+
+#content h1 {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-weight: 600 !important;
+    font-size: 30px !important;
+    color: var(--sn-wine-dark) !important;
+    margin: 0 0 18px !important;
+    letter-spacing: 0.01em;
+}
+
+/* ── Hide ugly default Dashboard table on index (we use custom card grid!) ── */
+body.dashboard #content-main .app-auth,
+body.dashboard #content-main .app-accounts,
+body.dashboard #content-main .app-store,
+body.dashboard #content-main .app-orders,
+body.dashboard #content-main .app-cart {
+    display: none !important;
+}
+
+/* ── Custom Admin Hero Banner ── */
+.sn-hero-banner {
+    background: linear-gradient(125deg, #3E0F1C 0%, #5C1A2B 68%, #8A3A4E 100%);
+    color: #fff;
+    border-radius: 18px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    box-shadow: 0 14px 34px rgba(62, 15, 28, 0.18);
+}
+.sn-hero-eyebrow {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--sn-blush);
+    margin-bottom: 6px;
+}
+.sn-hero-banner h2 {
+    margin: 0 0 6px !important;
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-size: 28px !important;
+    font-weight: 600 !important;
+    color: #fff !important;
+    background: none !important;
+    border: none !important;
+    padding: 0 !important;
+    text-transform: none !important;
+}
+.sn-hero-banner h2 em {
+    color: var(--sn-blush);
+    font-style: italic;
+}
+.sn-hero-banner p {
+    margin: 0;
+    font-size: 13.5px;
+    color: rgba(253, 248, 246, 0.86);
+}
+.sn-hero-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.sn-btn-blush {
+    background: var(--sn-blush);
+    color: var(--sn-wine-dark) !important;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none !important;
+    transition: all 0.2s ease;
+}
+.sn-btn-blush:hover {
+    background: #FFFFFF;
+    transform: translateY(-1px);
+}
+.sn-btn-outline {
+    background: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF !important;
+    border: 1px solid rgba(242, 213, 209, 0.5);
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none !important;
+    transition: all 0.2s ease;
+}
+.sn-btn-outline:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* ── Live KPI Strip ── */
+.sn-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+.sn-kpi {
+    background: #FFFFFF;
+    border: 1px solid var(--sn-border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    box-shadow: var(--sn-shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.sn-kpi:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--sn-shadow-hover);
+}
+.sn-kpi.wine {
+    background: linear-gradient(135deg, #5C1A2B 0%, #3E0F1C 100%);
+    border-color: #3E0F1C;
+    color: #fff;
+}
+.sn-kpi-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--sn-muted);
+    margin-bottom: 8px;
+}
+.sn-kpi.wine .sn-kpi-label { color: var(--sn-blush); }
+.sn-kpi-val {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-size: clamp(1.2rem, 2vw, 1.75rem);
+    font-weight: 700;
+    color: var(--sn-wine-dark);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+.sn-kpi.wine .sn-kpi-val { color: #FFFFFF; }
+.sn-kpi-val.danger { color: #9E2A3B; }
+
+/* ── Modern 3-Column Management Card Grid ── */
+.sn-section-title {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-size: 20px;
+    color: var(--sn-wine-dark);
+    margin: 0 0 14px;
+    font-weight: 600;
+}
+.sn-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+.sn-mod-card {
+    background: #FFFFFF;
+    border: 1px solid var(--sn-border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: var(--sn-shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.sn-mod-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--sn-shadow-hover);
+    border-color: var(--sn-wine-soft);
+}
+.sn-mod-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.sn-mod-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--sn-blush-soft);
+    color: var(--sn-wine);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+}
+.sn-mod-count {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--sn-blush-tint);
+    color: var(--sn-wine-dark);
+}
+.sn-mod-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--sn-wine-dark);
+    margin: 0;
+}
+.sn-mod-desc {
+    font-size: 12.5px;
+    color: var(--sn-muted);
+    margin: 0;
+    line-height: 1.45;
+}
+.sn-mod-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 6px;
+}
+.sn-mod-btn-primary {
+    flex: 1;
+    text-align: center;
+    background: var(--sn-wine);
+    color: #fff !important;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-decoration: none !important;
+}
+.sn-mod-btn-primary:hover { background: var(--sn-wine-dark); }
+.sn-mod-btn-ghost {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--sn-border);
+    background: var(--sn-bg);
+    color: var(--sn-wine) !important;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-decoration: none !important;
+}
+.sn-mod-btn-ghost:hover {
+    background: var(--sn-blush-soft);
+    border-color: var(--sn-wine);
+}
+
+/* ── Modernized Recent Actions Card ── */
+body.dashboard #content-related {
+    background: #FFFFFF !important;
+    border: 1px solid var(--sn-border) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--sn-shadow) !important;
+    padding: 0 !important;
+    overflow: hidden;
+    margin-top: 10px;
+}
+body.dashboard #content-related .module {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+}
+body.dashboard #content-related h2 {
+    background: var(--sn-blush-soft) !important;
+    color: var(--sn-wine) !important;
+    border-bottom: 1px solid var(--sn-border) !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.16em !important;
+    text-transform: uppercase !important;
+    padding: 14px 18px !important;
+}
+body.dashboard #content-related h3 {
+    padding: 10px 18px 0 !important;
+    font-size: 11px !important;
+    color: var(--sn-muted) !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em;
+}
+body.dashboard .actionlist {
+    padding: 8px 18px 18px !important;
+    margin: 0 !important;
+}
+
+/* ── Changelist & Edit Forms Polish ── */
+.module, #changelist, .inline-group {
+    background: #FFFFFF !important;
+    border: 1px solid var(--sn-border) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--sn-shadow) !important;
+    overflow: hidden;
+}
+#changelist .results,
+.inline-group .tabular {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+}
+.module h2, .module caption, .inline-group h2 {
+    background: var(--sn-blush-soft) !important;
+    color: var(--sn-wine-dark) !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    padding: 13px 18px !important;
+    border-bottom: 1px solid var(--sn-border) !important;
+}
+
+#toolbar {
+    background: var(--sn-blush-soft) !important;
+    border-bottom: 1px solid var(--sn-border) !important;
+    padding: 12px 16px !important;
+}
+#changelist .actions {
+    background: #FFFFFF !important;
+    border-bottom: 1px solid var(--sn-border) !important;
+    padding: 10px 16px !important;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+#changelist .actions label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 !important;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--sn-wine-dark);
+}
+#changelist .actions select {
+    width: auto !important;
+    min-width: 210px;
+    max-width: 100%;
+    height: auto !important;
+    min-height: 34px !important;
+    padding: 5px 12px !important;
+}
+#changelist .actions button.button {
+    background: var(--sn-wine) !important;
+    color: #FFFFFF !important;
+    padding: 6px 16px !important;
+    box-shadow: none !important;
+}
+#changelist #changelist-search input[type="submit"] {
+    background: var(--sn-wine) !important;
+    color: #FFFFFF !important;
+    padding: 7px 16px !important;
+    box-shadow: none !important;
+}
+#changelist-filter {
+    background: #FFFFFF !important;
+    border: 1px solid var(--sn-border) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--sn-shadow) !important;
+    overflow: hidden;
+    margin-left: 14px !important;
+    width: 205px !important;
+    flex: 0 0 205px !important;
+}
+#changelist-filter h2 {
+    background: var(--sn-blush-soft) !important;
+    color: var(--sn-wine) !important;
+    border-bottom: 1px solid var(--sn-border) !important;
+    font-size: 11px !important;
+    letter-spacing: 0.16em !important;
+}
+#changelist-filter li.selected a {
+    color: var(--sn-wine) !important;
+    font-weight: 700 !important;
+}
+
+#result_list thead th {
+    background: var(--sn-blush-soft) !important;
+    color: var(--sn-wine-dark) !important;
+    border-bottom: 1px solid var(--sn-border) !important;
+    padding: 10px 10px !important;
+    font-size: 11px !important;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+}
+#result_list tbody td, #result_list tbody th {
+    padding: 10px 10px !important;
+    border-bottom: 1px solid var(--sn-blush-tint) !important;
+    font-size: 12.5px !important;
+    vertical-align: middle !important;
+}
+#result_list tbody tr:hover {
+    background: var(--sn-blush-soft) !important;
+}
+
+.form-row {
+    padding: 14px 18px !important;
+    border-bottom: 1px solid var(--sn-blush-tint) !important;
+}
+.aligned .form-row input[type=checkbox] {
+    width: auto !important;
+    accent-color: var(--sn-wine);
+    transform: scale(1.1);
+}
+input[type=text], input[type=password], input[type=email], input[type=url],
+input[type=number], textarea, select {
+    border: 1px solid var(--sn-border) !important;
+    border-radius: 10px !important;
+    padding: 8px 12px !important;
+    background: #FFFFFF !important;
+    color: var(--sn-text) !important;
+    font-size: 13.5px !important;
+    line-height: 1.4 !important;
+}
+select {
+    height: auto !important;
+    min-height: 38px !important;
+    padding: 7px 12px !important;
+}
+.inline-group select {
+    min-height: 34px !important;
+    padding: 5px 10px !important;
+}
+input:focus, textarea:focus, select:focus {
+    border-color: var(--sn-wine) !important;
+    box-shadow: 0 0 0 3px rgba(92, 26, 43, 0.1) !important;
+    outline: none !important;
+}
+input[type="file"] {
+    border: 1.5px dashed var(--sn-border) !important;
+    border-radius: 12px !important;
+    background: var(--sn-blush-soft) !important;
+    padding: 10px 14px !important;
+    font-size: 12.5px !important;
+    color: var(--sn-wine-dark) !important;
+    cursor: pointer;
+    max-width: 100%;
+}
+
+.button, input[type=submit], input[type=button], .submit-row input, a.button {
+    border-radius: 999px !important;
+    font-weight: 600 !important;
+    font-size: 12.5px !important;
+    padding: 9px 20px !important;
+    letter-spacing: 0.04em !important;
+    border: none !important;
+    cursor: pointer;
+    transition: all 0.2s ease !important;
+    box-shadow: none !important;
+    text-decoration: none !important;
+}
+.button.default, input[type=submit].default {
+    background: var(--sn-wine) !important;
+    color: #fff !important;
+}
+.button.default:hover, input[type=submit].default:hover {
+    background: var(--sn-wine-dark) !important;
+}
+.submit-row {
+    background: var(--sn-blush-soft) !important;
+    border: 1px solid var(--sn-border) !important;
+    border-radius: 14px !important;
+    padding: 14px 18px !important;
+    margin-top: 20px !important;
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+.submit-row p.deletelink-box {
+    margin: 0 auto 0 0 !important;
+}
+.submit-row a.deletelink {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: auto !important;
+    line-height: 1.2 !important;
+    padding: 9px 20px !important;
+    border-radius: 999px !important;
+    background: #9E2A3B !important;
+    color: #FFFFFF !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+}
+.submit-row a.deletelink:hover {
+    background: #7A1F2D !important;
+}
+.sn-btn-cancel {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 20px !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--sn-border) !important;
+    background: #FFFFFF !important;
+    color: var(--sn-wine) !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    transition: all 0.2s ease;
+}
+.sn-btn-cancel:hover {
+    background: var(--sn-blush-tint) !important;
+    border-color: var(--sn-wine) !important;
+    color: var(--sn-wine-dark) !important;
+}
+
+/* ── Bulk Upload Card Grid ── */
+.sn-bulk-card {
+    max-width: 780px;
+    background: #FFFFFF;
+    border: 1px solid var(--sn-border);
+    border-radius: 18px;
+    padding: 26px 30px;
+    box-shadow: var(--sn-shadow);
+}
+.sn-bulk-lead {
+    color: var(--sn-muted);
+    font-size: 13.5px;
+    margin: 0 0 18px;
+    line-height: 1.55;
+}
+.sn-bulk-fieldset {
+    box-shadow: none !important;
+    border-radius: 14px !important;
+}
+.sn-bulk-row {
+    display: grid !important;
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px 18px;
+}
+.sn-bulk-label {
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    color: var(--sn-wine-dark) !important;
+    padding-top: 8px;
+    width: auto !important;
+    float: none !important;
+}
+.sn-bulk-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.sn-bulk-field input[type="text"],
+.sn-bulk-field input[type="number"],
+.sn-bulk-field select,
+.sn-bulk-field textarea {
+    width: 100%;
+    max-width: 100%;
+}
+.sn-bulk-field input[type="checkbox"] {
+    width: auto !important;
+    align-self: flex-start;
+    margin-top: 10px;
+}
+@media (max-width: 680px) {
+    .sn-bulk-card { padding: 18px 16px; }
+    .sn-bulk-row { grid-template-columns: 1fr; gap: 6px; }
+    .sn-bulk-label { padding-top: 0; }
+}
+.object-tools a:link, .object-tools a:visited {
+    background: var(--sn-wine) !important;
+    color: #fff !important;
+    border-radius: 999px !important;
+    padding: 9px 18px !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.06em !important;
+}
+.object-tools a:hover { background: var(--sn-wine-dark) !important; }
+
+ul.messagelist li.success {
+    background: var(--sn-blush-soft) !important;
+    color: var(--sn-wine-dark) !important;
+    border-left: 4px solid var(--sn-wine) !important;
+    border-radius: 10px !important;
+    margin: 14px 34px 0 !important;
+}
+
+/* ── Modern Editorial Admin Login ── */
+body.login {
+    background: linear-gradient(135deg, #FAF0EE 0%, #FDF8F6 50%, #F2D5D1 100%) !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+}
+body.login #container {
+    width: 430px !important;
+    max-width: 92vw !important;
+    border: 1px solid var(--sn-border) !important;
+    border-radius: 22px !important;
+    overflow: hidden;
+    box-shadow: 0 28px 64px rgba(62, 15, 28, 0.16) !important;
+    background: #FFFFFF !important;
+}
+body.login #header {
+    background: linear-gradient(135deg, #3E0F1C 0%, #5C1A2B 100%) !important;
+    border: none !important;
+    text-align: center !important;
+    justify-content: center !important;
+    padding: 28px 24px 22px !important;
+    position: relative !important;
+}
+body.login .sn-login-sub {
+    display: block;
+    margin-top: 10px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--sn-blush);
+}
+.sn-logo-wrap {
+    display: inline-flex;
+    align-items: center;
+}
+body.login .sn-logo-wrap {
+    background: #FDF8F6;
+    border-radius: 16px;
+    padding: 10px 22px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    justify-content: center;
+}
+body.login #site-name a {
+    justify-content: center;
+}
+body.login #site-name a em { color: var(--sn-blush) !important; }
+body.login #content { padding: 26px 32px 28px !important; }
+body.login #content-main { padding-bottom: 0 !important; }
+body.login .form-row { border: none !important; padding: 8px 0 !important; }
+body.login .submit-row {
+    background: transparent !important;
+    border: none !important;
+    margin: 12px 0 0 !important;
+    padding: 6px 0 0 !important;
+    justify-content: stretch !important;
+}
+body.login .submit-row input {
+    width: 100%;
+    padding: 13px !important;
+    font-size: 13px !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+}

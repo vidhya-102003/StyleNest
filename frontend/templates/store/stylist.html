@@ -1,0 +1,603 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}AI Stylist | StyleNest{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5 mb-5">
+    <!-- Top Editorial Title -->
+    <div class="mb-4">
+        <h1 class="mb-1 d-flex align-items-center gap-2" style="font-family: 'DM Sans', sans-serif; font-size: 1.55rem; font-weight: 700 !important; letter-spacing: 0.04em; color: var(--wine-dark);">
+            <i class="bi bi-stars" style="color: #D89E54;"></i>
+            <span>AI STYLIST</span>
+        </h1>
+        <p class="mb-0" style="color: var(--text-muted); font-size: 0.92rem;">
+            Your personal AI styling companion. Get tailored outfit recommendations, mix &amp; match your wardrobe, or describe your occasion.
+        </p>
+    </div>
+
+    <!-- Main 2-Column Studio -->
+    <div class="row g-4 align-items-start">
+        <!-- LEFT COLUMN: Ask AI Stylist + Upload Wardrobe -->
+        <div class="col-lg-6">
+            <!-- Ask Your AI Stylist Card -->
+            <div class="sn-card p-3 p-md-4 mb-4">
+                <h5 class="mb-3" style="font-family: 'DM Sans', sans-serif; font-size: 0.98rem; font-weight: 600; color: var(--wine-dark);">
+                    Ask your AI Stylist
+                </h5>
+
+                <!-- Quick Prompt Suggestion Pills -->
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button type="button" class="sn-stylist-chip" onclick="useStylistPrompt('Style me for a brunch date')">
+                        Style me for a brunch date ☕
+                    </button>
+                    <button type="button" class="sn-stylist-chip" onclick="useStylistPrompt('Romantic satin evening dress look')">
+                        Romantic evening look 💍
+                    </button>
+                    <button type="button" class="sn-stylist-chip" onclick="useStylistPrompt('Office chic look')">
+                        Office chic look 💼
+                    </button>
+                    <button type="button" class="sn-stylist-chip" onclick="useStylistPrompt('What to wear with brown handbag?')">
+                        What to wear with brown handbag? 👜
+                    </button>
+                </div>
+
+                <!-- Chat Thread Display -->
+                <div class="sn-stylist-thread mb-3">
+                    <div class="d-flex align-items-start gap-2 mb-3">
+                        <div class="sn-stylist-avatar flex-shrink-0">
+                            <img src="{% static 'stylenest-mark.png' %}" alt="StyleNest AI">
+                        </div>
+                        <div>
+                            <div class="small fw-semibold mb-1" style="color: var(--wine-dark); font-size: 0.78rem;">StyleNest AI</div>
+                            <div class="sn-stylist-bubble-ai">
+                                Hi there! I'm your StyleNest AI. Tell me what you're dressing for, or upload a piece from your closet to style.
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if ran_query %}
+                    <div class="d-flex justify-content-end mb-3">
+                        <div class="sn-stylist-bubble-user">{{ user_prompt_display }}</div>
+                    </div>
+                    <div class="d-flex align-items-start gap-2">
+                        <div class="sn-stylist-avatar flex-shrink-0">
+                            <img src="{% static 'stylenest-mark.png' %}" alt="StyleNest AI">
+                        </div>
+                        <div>
+                            <div class="small fw-semibold mb-1" style="color: var(--wine-dark); font-size: 0.78rem;">StyleNest AI</div>
+                            <div class="sn-stylist-bubble-ai">{{ stylist_note }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Prompt Composer Form -->
+                <form method="GET" action="{% url 'ai_stylist' %}" id="snStylistForm">
+                    <div class="sn-stylist-composer mb-3">
+                        <input
+                            type="text"
+                            name="prompt"
+                            id="snStylistPromptInput"
+                            value="{{ prompt }}"
+                            class="sn-stylist-composer-input"
+                            placeholder="Describe your mood, occasion, or style vibe..."
+                            autocomplete="off">
+                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                            <button type="button" class="sn-composer-icon" title="Upload Wardrobe Photo" onclick="document.getElementById('snWardrobeFile').click()">
+                                <i class="bi bi-paperclip"></i>
+                            </button>
+                            <a href="{% url 'visual_search' %}" class="sn-composer-icon text-decoration-none" title="Visual Search by Photo">
+                                <i class="bi bi-camera"></i>
+                            </a>
+                            <button type="submit" id="snGenerateLookBtn" class="btn btn-trendy sn-generate-btn">
+                                <span>Generate Look</span>
+                                <i class="bi bi-stars ms-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Optional Compact Controls Row: Occasion, Vibe, Budget -->
+                    <div class="row g-2">
+                        <div class="col-4">
+                            <select name="occasion" class="form-select form-select-sm py-2" aria-label="Occasion">
+                                <option value="">Occasion</option>
+                                {% for key, label in occasions %}
+                                <option value="{{ key }}" {% if selected_occasion == key %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-4">
+                            <select name="vibe" class="form-select form-select-sm py-2" aria-label="Vibe">
+                                <option value="">Any Vibe</option>
+                                {% for key, label in vibes %}
+                                <option value="{{ key }}" {% if selected_vibe == key %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-4">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text" style="background: var(--blush-soft); border-color: var(--border-subtle); color: var(--wine-dark);">₹</span>
+                                <input type="number" name="budget" min="300" step="100" value="{{ budget }}" class="form-control py-2" placeholder="Budget" aria-label="Budget">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Upload / Analyze Wardrobe Card -->
+            <div class="sn-card p-3 p-md-4">
+                <h5 class="mb-3" style="font-family: 'DM Sans', sans-serif; font-size: 0.98rem; font-weight: 600; color: var(--wine-dark);">
+                    Upload / Analyze Wardrobe
+                </h5>
+                <form method="POST" action="{% url 'visual_search' %}" enctype="multipart/form-data" id="snWardrobeForm">
+                    {% csrf_token %}
+                    <input type="file" name="photo" id="snWardrobeFile" accept="image/*" class="d-none" onchange="document.getElementById('snWardrobeForm').submit()">
+                    <div class="sn-wardrobe-drop" onclick="document.getElementById('snWardrobeFile').click()">
+                        <div class="d-flex align-items-center gap-2" style="color: var(--primary-dark); font-size: 0.88rem;">
+                            <i class="bi bi-camera-fill" style="color: var(--wine-soft); font-size: 1.05rem;"></i>
+                            <span>Upload an item or photo to style together</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <a href="{% url 'visual_search' %}" class="sn-drop-icon-btn text-decoration-none" title="Open Visual Search" onclick="event.stopPropagation();">
+                                <i class="bi bi-camera"></i>
+                            </a>
+                            <button type="button" class="sn-drop-icon-btn" title="Choose Image">
+                                <i class="bi bi-upload"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Looks Curated for You + Browse Outfits by Occasion -->
+        <div class="col-lg-6">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0" style="font-family: 'DM Sans', sans-serif; font-size: 0.98rem; font-weight: 600; color: var(--wine-dark);">
+                    Looks Curated for You
+                </h5>
+                {% if curated_looks|length > 1 %}
+                <span class="small" style="color: var(--text-muted); font-size: 0.78rem;">
+                    Showing <span id="snLookCounter">1</span> of {{ curated_looks|length }}
+                </span>
+                {% endif %}
+            </div>
+
+            {% if curated_looks %}
+            <div id="snLooksDeck">
+                {% for look in curated_looks %}
+                <div class="sn-card p-3 p-md-4 mb-4 sn-look-slide {% if not forloop.first %}d-none{% endif %}" data-look-index="{{ forloop.counter0 }}">
+                    <div class="row g-3 align-items-center">
+                        <!-- Visual Look Collage -->
+                        <div class="col-sm-5">
+                            <div class="sn-look-collage-box">
+                                <div class="sn-look-collage-grid count-{{ look.pieces|length }}">
+                                    {% for piece in look.pieces %}
+                                    <a href="{% url 'product_detail' piece.pk %}" class="sn-look-piece-thumb" title="{{ piece.name }} — ₹{{ piece.effective_price|floatformat:0 }}">
+                                        {% if piece.image %}
+                                        <img src="{{ piece.image.url }}" alt="{{ piece.name }}">
+                                        {% else %}
+                                        <div class="w-100 h-100 d-flex align-items-center justify-content-center" style="font-family: 'Playfair Display', serif; color: var(--wine); font-size: 1.2rem;">SN</div>
+                                        {% endif %}
+                                    </a>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Look Details & Actions -->
+                        <div class="col-sm-7">
+                            <h5 class="mb-1" style="font-family: 'DM Sans', sans-serif; font-size: 1.05rem; font-weight: 700; color: var(--wine-dark);">
+                                {{ look.title }}
+                            </h5>
+                            <div class="small mb-2" style="color: var(--text-muted); font-size: 0.82rem;">
+                                Curated for You: &ldquo;{% if user_prompt_display %}{{ user_prompt_display }}{% else %}Chic Everyday Edit{% endif %}&rdquo;
+                            </div>
+
+                            <div class="mb-2">
+                                <span class="sn-match-pill">
+                                    <i class="bi bi-stars me-1"></i>{{ look.match_pct }}% Match &bull; Under ₹{{ budget|floatformat:0 }}
+                                </span>
+                            </div>
+
+                            <div class="small mb-1 fw-semibold" style="color: var(--wine-dark); font-size: 0.78rem;">Why it works:</div>
+                            <p class="small mb-2" style="color: var(--text-muted); font-size: 0.8rem; line-height: 1.45;">
+                                {{ look.reason }}
+                            </p>
+
+                            <!-- Individual Piece Quick Links -->
+                            <div class="d-flex flex-wrap gap-1 mb-3">
+                                {% for piece in look.pieces %}
+                                <a href="{% url 'product_detail' piece.pk %}" class="sn-piece-tag text-decoration-none">
+                                    {{ piece.name|truncatechars:18 }} &bull; ₹{{ piece.effective_price|floatformat:0 }}
+                                </a>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-trendy btn-sm px-3 py-2"
+                                    onclick="addLookToBag([{% for p in look.pieces %}{id:{{ p.pk }},size:'{% if "bag" in p.category.name|lower or "accessor" in p.category.name|lower %}OS{% else %}M{% endif %}'}{% if not forloop.last %},{% endif %}{% endfor %}])">
+                                    <i class="bi bi-bag me-1"></i> Add Look to Bag &bull; ₹{{ look.total_price }}
+                                </button>
+                                {% if request.user.is_authenticated %}
+                                <button type="button" class="btn btn-outline-trendy btn-sm px-3 py-2"
+                                    onclick="saveLookToWishlist([{% for p in look.pieces %}{{ p.pk }}{% if not forloop.last %},{% endif %}{% endfor %}], this)">
+                                    <i class="bi bi-bookmark me-1"></i> Save Look
+                                </button>
+                                {% endif %}
+                                {% if curated_looks|length > 1 %}
+                                <button type="button" class="btn btn-outline-trendy btn-sm px-3 py-2" onclick="cycleNextLook()">
+                                    <i class="bi bi-shuffle me-1"></i> Mix &amp; Match
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="sn-card p-4 text-center mb-4">
+                <i class="bi bi-stars d-block mb-2" style="font-size: 2rem; color: var(--wine-soft);"></i>
+                <p class="small mb-2" style="color: var(--text-muted);">{{ stylist_note|default:"Try increasing your budget slightly to discover curated outfit pairings." }}</p>
+                <a href="{% url 'ai_stylist' %}" class="btn btn-outline-trendy btn-sm px-3">Reset Preferences</a>
+            </div>
+            {% endif %}
+
+            <!-- Browse Outfits by Occasion -->
+            <div class="mb-2">
+                <h5 class="mb-3" style="font-family: 'DM Sans', sans-serif; font-size: 0.98rem; font-weight: 600; color: var(--wine-dark);">
+                    Browse Outfits by Occasion
+                </h5>
+                <div class="sn-occasion-strip">
+                    {% for occ in occasion_cards %}
+                    <a href="{% url 'ai_stylist' %}?occasion={{ occ.key }}&budget={{ budget }}"
+                       class="sn-occasion-card text-decoration-none {% if selected_occasion == occ.key %}is-active{% endif %}">
+                        <div class="sn-occasion-thumbs mb-2">
+                            {% for t_url in occ.thumbs %}
+                            <img src="{{ t_url }}" alt="{{ occ.label }}">
+                            {% empty %}
+                            <div class="w-100 text-center py-3 small" style="grid-column: 1 / -1; background: var(--blush-soft); border-radius: 6px; color: var(--wine); font-family: 'Playfair Display', serif;">SN</div>
+                            {% endfor %}
+                        </div>
+                        <div class="fw-semibold small text-truncate" style="color: var(--wine-dark); font-size: 0.82rem;">{{ occ.label }}</div>
+                        <div class="text-truncate" style="color: var(--text-muted); font-size: 0.72rem;">{{ occ.subtitle }}</div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .sn-stylist-chip {
+        border: 1px solid var(--border-subtle);
+        background: var(--blush-soft);
+        color: var(--wine-dark);
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 0.74rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .sn-stylist-chip:hover {
+        background: var(--wine);
+        border-color: var(--wine);
+        color: #FFFFFF;
+    }
+
+    .sn-stylist-thread {
+        min-height: 120px;
+        max-height: 220px;
+        overflow-y: auto;
+        padding: 8px 4px;
+    }
+
+    .sn-stylist-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--blush-soft);
+        border: 1px solid var(--border-strong);
+        padding: 3px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .sn-stylist-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .sn-stylist-bubble-ai {
+        background: var(--blush-soft);
+        border: 1px solid var(--border-subtle);
+        color: var(--primary-dark);
+        border-radius: 14px;
+        padding: 10px 14px;
+        font-size: 0.84rem;
+        line-height: 1.45;
+    }
+
+    .sn-stylist-bubble-user {
+        background: var(--wine);
+        color: #FFFFFF;
+        border-radius: 14px 14px 4px 14px;
+        padding: 8px 14px;
+        font-size: 0.82rem;
+        max-width: 85%;
+    }
+
+    .sn-stylist-composer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 6px 6px 14px;
+        border: 1px solid var(--border-strong);
+        border-radius: 14px;
+        background: #FFFFFF;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .sn-stylist-composer:focus-within {
+        border-color: var(--wine);
+        box-shadow: 0 0 0 3px rgba(92, 26, 43, 0.08);
+    }
+    .sn-stylist-composer-input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 0.85rem;
+        color: var(--primary-dark);
+    }
+    .sn-composer-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .sn-composer-icon:hover {
+        background: var(--blush-soft);
+        color: var(--wine);
+    }
+    .sn-generate-btn {
+        padding: 0.52rem 1rem !important;
+        font-size: 0.76rem !important;
+        border-radius: 10px !important;
+        text-transform: none !important;
+        letter-spacing: 0.02em !important;
+        white-space: nowrap;
+    }
+
+    .sn-wardrobe-drop {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border: 1.5px dashed var(--border-strong);
+        border-radius: 12px;
+        background: var(--bg-light);
+        cursor: pointer;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .sn-wardrobe-drop:hover {
+        border-color: var(--wine);
+        background: var(--blush-soft);
+    }
+    .sn-drop-icon-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid var(--border-subtle);
+        background: #FFFFFF;
+        color: var(--wine);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+    }
+
+    .sn-look-collage-box {
+        background: var(--blush-soft);
+        border: 1px solid var(--border-subtle);
+        border-radius: 14px;
+        padding: 10px;
+    }
+    .sn-look-collage-grid {
+        display: grid;
+        gap: 8px;
+    }
+    .sn-look-collage-grid.count-1 {
+        grid-template-columns: 1fr;
+    }
+    .sn-look-collage-grid.count-2 {
+        grid-template-columns: 1fr 1fr;
+    }
+    .sn-look-collage-grid.count-3 {
+        grid-template-columns: 1fr 1fr;
+    }
+    .sn-look-collage-grid.count-3 .sn-look-piece-thumb:first-child {
+        grid-column: 1 / -1;
+        aspect-ratio: 16 / 10;
+    }
+    .sn-look-piece-thumb {
+        display: block;
+        aspect-ratio: 3 / 4;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #FFFFFF;
+        border: 1px solid var(--border-subtle);
+    }
+    .sn-look-piece-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+        display: block;
+        transition: transform 0.35s ease;
+    }
+    .sn-look-piece-thumb:hover img {
+        transform: scale(1.06);
+    }
+
+    .sn-match-pill {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: var(--blush-soft);
+        border: 1px solid var(--border-subtle);
+        color: var(--wine);
+        font-size: 0.72rem;
+        font-weight: 600;
+    }
+
+    .sn-piece-tag {
+        display: inline-block;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: #FFFFFF;
+        border: 1px solid var(--border-subtle);
+        color: var(--primary-dark);
+        font-size: 0.7rem;
+        transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .sn-piece-tag:hover {
+        border-color: var(--wine);
+        color: var(--wine);
+    }
+
+    .sn-occasion-strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+    }
+    .sn-occasion-card {
+        display: block;
+        padding: 10px;
+        border-radius: 14px;
+        background: var(--surface);
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 6px 18px rgba(92, 26, 43, 0.05);
+        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .sn-occasion-card:hover,
+    .sn-occasion-card.is-active {
+        transform: translateY(-2px);
+        border-color: var(--wine);
+        box-shadow: 0 12px 24px rgba(92, 26, 43, 0.12);
+    }
+    .sn-occasion-thumbs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+    }
+    .sn-occasion-thumbs img {
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        object-fit: cover;
+        object-position: center top;
+        border-radius: 6px;
+        background: var(--blush-soft);
+        display: block;
+    }
+
+    @media (max-width: 576px) {
+        .sn-occasion-strip {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .sn-stylist-composer {
+            flex-wrap: wrap;
+            padding: 10px;
+        }
+        .sn-stylist-composer-input {
+            width: 100%;
+            margin-bottom: 6px;
+        }
+    }
+</style>
+
+<script>
+function useStylistPrompt(text) {
+    const input = document.getElementById('snStylistPromptInput');
+    const form = document.getElementById('snStylistForm');
+    if (input && form) {
+        input.value = text;
+        form.submit();
+    }
+}
+
+let currentLookIdx = 0;
+function cycleNextLook() {
+    const slides = document.querySelectorAll('.sn-look-slide');
+    if (slides.length <= 1) return;
+    slides[currentLookIdx].classList.add('d-none');
+    currentLookIdx = (currentLookIdx + 1) % slides.length;
+    slides[currentLookIdx].classList.remove('d-none');
+    const counter = document.getElementById('snLookCounter');
+    if (counter) counter.textContent = String(currentLookIdx + 1);
+}
+
+async function addLookToBag(items) {
+    let added = 0;
+    for (const item of items) {
+        const fd = new FormData();
+        fd.append('size', item.size);
+        fd.append('quantity', '1');
+        fd.append('ajax', 'true');
+        fd.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+        try {
+            const res = await fetch(`/cart/add/${item.id}/`, {
+                method: 'POST',
+                body: fd,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            });
+            const data = await res.json();
+            if (res.ok && data.status === 'success') {
+                added++;
+                updateBagCount(data.cart_count);
+            }
+        } catch (err) {}
+    }
+    if (added > 0) {
+        showToast(`Added ${added} piece(s) from this look to your bag!`, 'bi-bag-check-fill');
+    } else {
+        showToast('Could not add items — open each piece to select size/color.', 'bi-exclamation-triangle-fill', 'error');
+    }
+}
+
+async function saveLookToWishlist(ids, btn) {
+    let saved = 0;
+    for (const id of ids) {
+        const fd = new FormData();
+        fd.append('ajax', 'true');
+        fd.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+        try {
+            const res = await fetch(`/wishlist/toggle/${id}/`, {
+                method: 'POST',
+                body: fd,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            });
+            if (res.ok) saved++;
+        } catch (err) {}
+    }
+    if (saved > 0) {
+        if (btn) btn.innerHTML = '<i class="bi bi-bookmark-check-fill me-1"></i> Saved';
+        showToast('Look updated in your Wishlist!', 'bi-heart-fill');
+    }
+}
+</script>
+{% endblock %}

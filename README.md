@@ -1,28 +1,25 @@
-# 🛍️ Crazy Girl E-commerce
+# 🛍️ StyleNest E-commerce
 
-**Crazy Girl** is a bold, edgy, and modern e-commerce platform specifically for **women's fashion**, designed with a unique **Brutalist UI** aesthetic. It features high-contrast designs, neon accents, and a seamless shopping experience for the modern woman.
-
-## 🔗 Live Demo
-Check out the live website here: **[Visit Crazy Girl Store](https://vidhya.pythonanywhere.com)**
+**StyleNest** is a modern luxury women's fashion e-commerce platform crafted with a **Blush & Deep Wine** editorial aesthetic, featuring curated collections, smart outfit styling, and seamless shopping & order management.
 
 ---
 
 ## ✨ Features
 
-- **Brutalist Aesthetic:** A unique design language with hard shadows, thick borders, and neon colors.
-- **Product Management:** Dynamic product listings with detailed views and category filtering.
-- **Shopping Cart:** Fully functional cart system to manage purchases.
-- **Secure Payments:** Integrated with **Razorpay** for safe and easy transactions.
-- **User Dashboard:** Personalized space for users to track orders and manage their profiles.
-- **Responsive Design:** Optimized for both desktop and mobile viewing.
+- **Editorial Aesthetic:** Blush, ivory, and deep wine design system across storefront, frosted-glass auth, and responsive mobile views.
+- **Catalog & Filters:** Dedicated category pages, sticky left filters, `/shop/` results page, product galleries, and per-size/One-Size `ProductVariant` stock tracking.
+- **Shopping & Checkout:** Guest-to-user bag merging, promo coupon engine (`WELCOME10`, `BLUSH200`), **Razorpay** online payments, Cash on Delivery, and instant PDF invoice downloads.
+- **AI & Customer Tools:** AI Stylist look curation (`/stylist/`), visual photo search (`/visual-search/`), wishlist tracking, back-in-stock alerts, and direct WhatsApp order support.
+- **Admin & Analytics:** Customized Django Admin (`/admin/`) with bulk AI product upload + interactive Admin Studio (`/analytics/`) with revenue & order charts.
 
 ---
 
-## 🚀 Tech Stack
+## 🚀 Tech Stack & Project Structure
 
-- **Backend:** Django (Python)
-- **Frontend:** HTML5, Vanilla CSS, JavaScript
-- **Database:** SQLite (Development)
+- **Backend (`backend/`):** Django (Python) apps (`StyleNest`, `accounts`, `store`, `cart`, `orders`) + `backend/manage.py`
+- **Frontend (`frontend/`):** Consolidated Django templates (`frontend/templates/`) and Blush & Deep Wine static assets (`frontend/static/`)
+- **CI Workflows (`.github/workflows/`):** Separate `frontend.yml` (template compilation & static/collectstatic checks) and `backend.yml` (Django checks, migration checks & test suite)
+- **Database:** SQLite (`db.sqlite3` at project root)
 - **Payment Gateway:** Razorpay
 - **Version Control:** Git & GitHub
 
