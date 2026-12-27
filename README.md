@@ -31,8 +31,8 @@ To run this project locally, follow these steps:
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/vidhya-102003/crazy-girl-ecommerce.git
-   cd crazy-girl-ecommerce
+   git clone https://github.com/vidhya-102003/StyleNest.git
+   cd StyleNest
    ```
 
 2. **Create and activate a virtual environment:**
