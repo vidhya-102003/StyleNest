@@ -2,6 +2,29 @@
 
 **StyleNest** is a modern luxury women's fashion e-commerce platform crafted with a **Blush & Deep Wine** editorial aesthetic, featuring curated collections, smart outfit styling, and seamless shopping & order management.
 
+## 🔗 Live Demo
+
+Visit the live deployed storefront: **[vidhya.pythonanywhere.com](https://vidhya.pythonanywhere.com/)**
+
+---
+
+## 📸 Screenshots
+
+### Storefront Home (`Femme & Fable`)
+![StyleNest Storefront Home](docs/screenshots/home.png)
+
+### Category Catalog & Sticky Filters (`Ethnic Kurtis`)
+![StyleNest Category Page](docs/screenshots/category.png)
+
+### Product Detail, Variant Sizing & Sale Badges
+![StyleNest Product Detail](docs/screenshots/product.png)
+
+### AI Stylist Studio (`/stylist/`)
+![StyleNest AI Stylist Studio](docs/screenshots/stylist.png)
+
+### Frosted-Glass Authentication (`/accounts/login/`)
+![StyleNest Frosted-Glass Login](docs/screenshots/login.png)
+
 ---
 
 ## ✨ Features
@@ -50,13 +73,15 @@ To run this project locally, follow these steps:
 4. **Set up environment variables:**
    Create a `.env` file in the root directory and add your Razorpay keys and Django Secret Key.
 
-5. **Run migrations:**
+5. **Run migrations & collect static assets:**
    ```bash
    python manage.py migrate
+   python manage.py collectstatic --noinput
    ```
 
-6. **Start the server:**
+6. **Run the test suite & start the server:**
    ```bash
+   python manage.py test
    python manage.py runserver
    ```
 
