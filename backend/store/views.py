@@ -12,6 +12,7 @@ from django.db.models import (
     Count, Avg, Q, F, Case, When, DecimalField, Sum, IntegerField,
 )
 from django.urls import reverse
+from django.templatetags.static import static
 
 from cart.utils import get_cart_count
 from orders.models import OrderItem
@@ -74,22 +75,32 @@ def _get_complete_the_look(product, limit=4):
     return picks
 
 
+CATEGORY_STATIC_COVERS = {
+    'accessories': 'accessories-category.jpg',
+}
+
+
 def _build_category_cards(categories, exclude_pk=None):
     cards = []
     for cat in categories:
         if exclude_pk and cat.pk == exclude_pk:
             continue
-        cover_prod = (
-            Product.objects.filter(category=cat)
-            .exclude(image='')
-            .order_by('-is_featured', '-created_at')
-            .first()
-        )
+        static_cover = CATEGORY_STATIC_COVERS.get(cat.name.strip().lower())
+        if static_cover:
+            image_url = static(static_cover)
+        else:
+            cover_prod = (
+                Product.objects.filter(category=cat)
+                .exclude(image='')
+                .order_by('-is_featured', '-created_at')
+                .first()
+            )
+            image_url = cover_prod.image.url if cover_prod and cover_prod.image else ''
         cards.append({
             'id': cat.id,
             'name': cat.name,
             'count': Product.objects.filter(category=cat).count(),
-            'image_url': cover_prod.image.url if cover_prod and cover_prod.image else '',
+            'image_url': image_url,
         })
     return cards
 
