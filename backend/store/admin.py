@@ -61,7 +61,13 @@ class BulkNewProductsForm(forms.Form):
         max_digits=10,
         decimal_places=2,
         min_value=0,
-        label="Default Price (₹)",
+        label="Base Price (₹)",
+    )
+    vary_prices = forms.BooleanField(
+        required=False,
+        initial=True,
+        label="Vary prices realistically across batch",
+        help_text="Automatically varies each uploaded item around Base Price (₹x49 / ₹x99 endings) so the storefront looks natural.",
     )
     discount_price = forms.DecimalField(
         max_digits=10,
@@ -75,6 +81,12 @@ class BulkNewProductsForm(forms.Form):
         min_value=0,
         initial=10,
         label="Default Stock (per product)",
+    )
+    auto_variants = forms.BooleanField(
+        required=False,
+        initial=True,
+        label="Create default size variants",
+        help_text="Adds XS–XL stock rows for apparel, or One Size (OS) for Bags & Accessories.",
     )
     description = forms.CharField(
         widget=forms.Textarea(attrs={'rows': 3}),
@@ -214,18 +226,26 @@ class ProductAdmin(admin.ModelAdmin):
             if form.is_valid():
                 category = form.cleaned_data['category']
                 prefix = (form.cleaned_data['name_prefix'] or 'StyleNest Item').strip()
-                price = form.cleaned_data['price']
+                base_price = form.cleaned_data['price']
+                vary_prices = form.cleaned_data['vary_prices']
                 discount_price = form.cleaned_data['discount_price']
                 stock = form.cleaned_data['stock']
+                auto_variants = form.cleaned_data['auto_variants']
                 description = form.cleaned_data['description']
                 is_featured = form.cleaned_data['is_featured']
                 auto_ai_copy = form.cleaned_data['auto_ai_copy']
                 files = form.cleaned_data['images']
 
+                from decimal import Decimal
+                price_offsets = [-200, -100, 0, 100, 200, 300, -50, 150, 350, 450]
+                cat_lower = category.name.lower()
+                is_one_size_cat = ('bag' in cat_lower) or ('accessor' in cat_lower)
+                apparel_sizes = [('XS', 1), ('S', 2), ('M', 3), ('L', 2), ('XL', 2)]
+
                 fallback_idx = 1
                 created_count = 0
                 from .ai_vision import generate_product_copy
-                for uploaded in files:
+                for idx, uploaded in enumerate(files):
                     name = _clean_product_name(uploaded.name, prefix, fallback_idx)
                     item_desc = description
                     if auto_ai_copy:
@@ -247,16 +267,52 @@ class ProductAdmin(admin.ModelAdmin):
                             pass
                     if name == f"{prefix} {fallback_idx}":
                         fallback_idx += 1
-                    Product.objects.create(
+
+                    item_price = base_price
+                    item_discount = discount_price
+                    if vary_prices and base_price > 0:
+                        raw_val = max(199, int(base_price) + price_offsets[idx % len(price_offsets)])
+                        # Round to clean boutique ending (x49 or x99)
+                        item_price = Decimal((raw_val // 50) * 50 + 49 if (idx % 2 == 0) else (raw_val // 100) * 100 + 99)
+                        if discount_price and discount_price < base_price:
+                            ratio = float(discount_price) / float(base_price)
+                            d_raw = max(149, int(float(item_price) * ratio))
+                            cand = Decimal((d_raw // 50) * 50 + 49)
+                            item_discount = cand if cand < item_price else None
+
+                    created_product = Product.objects.create(
                         category=category,
                         name=name[:200],
                         description=item_desc,
-                        price=price,
-                        discount_price=discount_price,
+                        price=item_price,
+                        discount_price=item_discount,
                         stock=stock,
                         image=uploaded,
                         is_featured=is_featured,
                     )
+                    if auto_variants:
+                        if is_one_size_cat:
+                            ProductVariant.objects.create(
+                                product=created_product,
+                                size='OS',
+                                sku=f'SN-ITEM-{created_product.pk:03d}-OS',
+                                stock=max(0, stock),
+                                is_active=True,
+                            )
+                        else:
+                            total = max(10, stock)
+                            allocs = [max(1, (total * w) // 10) for _, w in apparel_sizes]
+                            allocs[2] += total - sum(allocs)
+                            for (sz, _), st in zip(apparel_sizes, allocs):
+                                ProductVariant.objects.create(
+                                    product=created_product,
+                                    size=sz,
+                                    sku=f'SN-ITEM-{created_product.pk:03d}-{sz}',
+                                    stock=st,
+                                    is_active=True,
+                                )
+                            created_product.stock = sum(allocs)
+                            created_product.save(update_fields=['stock'])
                     created_count += 1
 
                 messages.success(
